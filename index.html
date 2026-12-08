@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>猫の話</title>
-<meta name="description" content="zozo 和猫猫的小窝：留言、发图、发语音。">
+<meta name="description" content="zozo 和猫猫的碎碎念：一件事一张卡，卡下面接着聊，能发图、发语音。">
 <meta name="theme-color" content="#ffe3ee">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 26 L14 6 L28 18 Z M52 26 L50 6 L36 18 Z' fill='%23ff8fb5'/%3E%3Ccircle cx='32' cy='36' r='24' fill='%23fff5f8' stroke='%23ff8fb5' stroke-width='3'/%3E%3Ccircle cx='22' cy='42' r='4' fill='%23ffc2d6'/%3E%3Ccircle cx='42' cy='42' r='4' fill='%23ffc2d6'/%3E%3Cpath d='M22 34 q3 -4 6 0 M36 34 q3 -4 6 0' stroke='%235a3442' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 /* VOICE: 两个女生之间的小纸条，软、粉、带点猫味
-   IDEA: 一本贴满爪印的粉色留言本，像两个人轮流写的交换日记
-   PICTURE: 顶上一只原创小猫，下面是一来一回的气泡，底部一条写字栏
+   IDEA: 一面贴满便签卡的粉色软木板：一件事一张卡，两个人的小对话挂在卡下面
+   PICTURE: 顶上一只原创小猫和写卡的框，下面是一张张卡，卡下挂着粉白两色的回复
    COLOUR and TYPE: 粉 #ff8fb5 / 深粉 #d9578a / 墨 #5a3442 / 奶白；系统圆体，不加载外部字体（国内也能快）
-   LAYOUT: 手机优先，最宽 640px，写字栏贴底 */
+   LAYOUT: 手机优先，最宽 640px，写卡框在最上面，新卡在前 */
 :root{color-scheme:light dark;
 --bg:light-dark(#fff0f5,#2a1b23);--paw:light-dark(#ffd9e6,#3a2530);--card:light-dark(#ffffff,#3b2631);
 --me:light-dark(#ffd2e2,#7a3554);--meink:light-dark(#5a2440,#ffe3ee);--her:light-dark(#ffffff,#43303a);
@@ -68,16 +68,39 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 </section>
 
 <style>
-#feed{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px 12px 16px}
-.day{align-self:center;font-size:12px;color:var(--soft);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;margin:10px 0 4px}
-.row{display:flex;flex-direction:column;align-items:flex-start;max-width:82%}
-.row.mine{align-self:flex-end;align-items:flex-end}
-.nm{font-size:12px;color:var(--soft);margin:0 6px 2px}
-.bb{background:var(--her);border:1.5px solid var(--line);border-radius:18px 18px 18px 6px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 0 var(--line)}
-.mine .bb{background:var(--me);color:var(--meink);border-color:transparent;border-radius:18px 18px 6px 18px;box-shadow:0 3px 0 color-mix(in srgb,var(--deep) 35%,transparent)}
-.bb img{display:block;max-width:min(240px,62vw);max-height:300px;border-radius:12px;cursor:zoom-in;background:var(--paw)}
-.bb img+span{display:block;margin-top:6px}
-.tm{font-size:11px;color:var(--soft);margin:2px 6px 0}
+#main{flex:1;padding:14px 12px 90px;display:flex;flex-direction:column;gap:14px}
+.cm{background:var(--card);border:2px solid var(--pink);border-radius:20px;padding:10px;box-shadow:0 5px 0 var(--line)}
+.cm textarea{display:block;width:100%;border:0;background:transparent;resize:vertical;min-height:84px;font-size:16px;line-height:1.5;padding:4px 6px;outline:none}
+.tools{display:flex;align-items:center;gap:6px}
+.tools .sp{flex:1;font-size:12px;color:var(--soft)}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;color:var(--deep);cursor:pointer}
+.ib svg{width:21px;height:21px}
+.ib.sm{width:40px;height:40px;border-width:1.5px}.ib.sm svg{width:18px;height:18px}
+.drop{flex:none;border:0;border-radius:999px;min-height:44px;padding:0 24px;background:var(--pink);color:#fff;font-size:16px;box-shadow:0 4px 0 var(--deep)}
+.drop:active{transform:translateY(2px);box-shadow:0 2px 0 var(--deep)}
+.pv{display:flex;gap:8px;flex-wrap:wrap;padding:6px 4px}.pv:empty{display:none}
+.pv div{position:relative}.pv img{width:60px;height:60px;object-fit:cover;border-radius:10px;display:block}
+.pv button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:var(--deep);color:#fff;font-size:14px;line-height:1;padding:0}
+#st{font-size:13px;color:var(--soft);text-align:center}#st:empty{display:none}
+#list{display:flex;flex-direction:column;gap:16px}
+.c{background:var(--card);border-radius:18px;padding:12px 14px 10px;border:1.5px solid var(--line);border-left:5px solid var(--deep);box-shadow:0 5px 0 var(--line)}
+.c.by-b{border-left-color:#ffa8c6}
+.c.new{box-shadow:0 0 0 3px #ffb3cc,0 5px 0 var(--line)}
+.c .tx{white-space:pre-wrap;overflow-wrap:anywhere}
+.c>.ph img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin-top:6px;cursor:zoom-in;background:var(--paw)}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:8px}
+.chip{border-radius:999px;padding:1px 9px;color:#fff;background:var(--deep)}.chip.b{background:#ff9fbf}
+.newtag{color:var(--deep);font-weight:700}
+.th{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:8px;border-top:2px dashed var(--line)}
+.b{max-width:88%;align-self:flex-start;background:var(--bg);border:1.5px solid var(--line);border-radius:16px 16px 16px 5px;padding:6px 11px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.b.mine{align-self:flex-end;background:var(--me);color:var(--meink);border-color:transparent;border-radius:16px 16px 5px 16px}
+.b.fresh{box-shadow:0 0 0 2px #ffb3cc}
+.b img{display:block;max-width:min(210px,56vw);max-height:240px;border-radius:10px;cursor:zoom-in;background:var(--paw)}
+.b img+.vo,.b img+span,.b .vo+span{margin-top:4px}
+.b small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.rp{display:flex;gap:6px;margin-top:10px;align-items:center}
+.rp input:not([type=file]){flex:1;font-size:16px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;background:var(--bg)}
+.rp .send{flex:none;border:1.5px solid var(--pink);background:transparent;color:var(--deep);border-radius:999px;min-height:40px;padding:0 14px}
 .vo{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:0;min-height:30px;color:inherit}
 .vo i{width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
 .vo b{display:flex;align-items:center;gap:3px;height:20px}
@@ -85,42 +108,30 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 .vo.on b s{animation:wave .8s ease-in-out infinite alternate}
 @keyframes wave{to{transform:scaleY(.35)}}
 .vo em{font-style:normal;font-size:13px}
-.empty{margin:auto;text-align:center;color:var(--soft);padding:40px 10px}
-</style>
-<main id="feed" hidden aria-live="polite"></main>
-
-<style>
-#bar{position:sticky;bottom:0;z-index:5;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:2px dashed var(--line)}
-#bar form{display:flex;align-items:flex-end;gap:6px}
-#txt{flex:1;resize:none;max-height:140px;min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:22px;padding:9px 14px;font-size:16px;line-height:1.4}
-.ib{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;color:var(--deep)}
-.ib svg{width:22px;height:22px}
-#go{flex:none;border:0;border-radius:22px;min-height:44px;padding:0 18px;background:var(--pink);color:#fff;font-size:16px}
-#go:disabled{opacity:.5}
-#prev{display:flex;gap:8px;flex-wrap:wrap;padding:0 4px 8px}#prev:empty{display:none}
-#prev div{position:relative}#prev img{width:60px;height:60px;object-fit:cover;border-radius:10px;display:block}
-#prev button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:var(--deep);color:#fff;font-size:14px;line-height:1;padding:0}
-#recbar{display:flex;align-items:center;gap:10px;padding:0 4px 8px;color:var(--deep)}
-#recbar[hidden]{display:none}
-#recbar .dot{width:12px;height:12px;border-radius:50%;background:#ff4d7d;animation:blink 1s infinite}
+.more{align-self:center;border:1.5px solid var(--line);background:var(--card);color:var(--soft);border-radius:999px;min-height:40px;padding:0 18px}
+.empty{text-align:center;color:var(--soft);padding:30px 10px}
+#recb{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--pink);border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 6px 18px rgba(217,87,138,.25);color:var(--deep);font-size:14px;white-space:nowrap}
+#recb[hidden]{display:none}
+#recb .dot{width:11px;height:11px;border-radius:50%;background:#ff4d7d;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
-#recbar span{flex:1}
-#recbar button{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;color:var(--deep)}
-#recbar button.ok{background:var(--pink);border-color:var(--pink);color:#fff}
-#st{font-size:12px;color:var(--soft);text-align:center;min-height:0}
-#st:empty{display:none}
+#recb button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:38px;padding:0 12px;color:var(--deep)}
+#recb button.ok{background:var(--pink);border-color:var(--pink);color:#fff}
 </style>
-<div id="bar" hidden>
+<main id="main" hidden>
+ <div class="cm"><form id="f">
+  <textarea id="txt" placeholder="碎一下……一张卡写一件事，想到就丢" aria-label="新的碎碎念"></textarea>
+  <div class="pv" id="pv0"></div>
+  <div class="tools">
+   <label class="ib" title="发图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="fi" accept="image/*" multiple hidden></label>
+   <button type="button" class="ib mic" data-k="" title="录一段语音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   <span class="sp">图可以直接粘贴、拖进来</span>
+   <button class="drop" type="submit">丢</button>
+  </div>
+ </form></div>
  <div id="st" role="status"></div>
- <div id="recbar" hidden><i class="dot"></i><span id="rect">录音中 0″</span><button type="button" id="rcancel">不要了</button><button type="button" class="ok" id="rsend">发出去</button></div>
- <div id="prev"></div>
- <form id="f">
-  <label class="ib" title="发图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="fi" accept="image/*" multiple hidden></label>
-  <button type="button" class="ib" id="mic" title="录一段语音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <textarea id="txt" rows="1" placeholder="说点什么喵…" aria-label="写留言"></textarea>
-  <button id="go" type="submit">发送</button>
- </form>
-</div>
+ <div id="list"></div>
+</main>
+<div id="recb" hidden><i class="dot"></i><span id="rect">录音中 0″</span><button type="button" id="rcancel">不要了</button><button type="button" class="ok" id="rsend">发出去</button></div>
 </div>
 
 <style>
@@ -154,16 +165,20 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
  <path d="M8 38 h8 M8 42 l8 -1 M56 38 h-8 M56 42 l-8 -1" stroke="#d9a5b8" stroke-width="1.4" stroke-linecap="round"/>
 </g></defs></svg>
 
+
 <script>
 {
 const U="https://kevbkjklftmdbgkvxzmh.supabase.co",K="sb_publishable_rFe7k_swVaENVjzAzcRW_A_dAtuLIM8";
 const NAME={a:"zozo",b:"猫猫"};
 const $=id=>document.getElementById(id);
-const gate=$("gate"),feed=$("feed"),bar=$("bar"),who=$("who"),st=$("st"),f=$("f"),txt=$("txt"),fi=$("fi"),prev=$("prev"),go=$("go"),lb=$("lb"),lbi=lb.querySelector("img");
+const gate=$("gate"),main=$("main"),list=$("list"),who=$("who"),st=$("st"),f=$("f"),txt=$("txt"),fi=$("fi"),pv0=$("pv0"),lb=$("lb"),lbi=lb.querySelector("img");
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
-let room=store("mao_room"),me=store("mao_me"),notes=[],lastId=0,pend=[],poll=null,unseen=0,busy=false;
+const IMG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>`;
+const MIC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+let room=store("mao_room"),me=store("mao_me"),notes=[],lastId=0,shown=20,poll=null,busy=false,unseen=0,seenAt=0;
+const pend={};
 
 async function rest(path,opt={}){const r=await fetch(U+"/rest/v1/"+path,{...opt,headers:{apikey:K,"x-room":room||"",...(opt.headers||{})}});
  if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,120));const t=await r.text();return t?JSON.parse(t):null}
@@ -171,99 +186,125 @@ const okPath=p=>typeof p==="string"&&/^[\w-]+\/[\w.-]+$/.test(p);
 const pub=p=>U+"/storage/v1/object/public/media/"+p.split("/").map(encodeURIComponent).join("/");
 
 /* ---------- 进门 ---------- */
-function showGate(msg){gate.hidden=false;feed.hidden=bar.hidden=who.hidden=true;$("gerr").textContent=msg||"";$("code").value=room||""}
+function showGate(msg){gate.hidden=false;main.hidden=who.hidden=true;$("gerr").textContent=msg||"";$("code").value=room||""}
 gate.addEventListener("click",async e=>{const b=e.target.closest("button[data-me]");if(!b)return;const c=$("code").value.trim();if(!c){$("gerr").textContent="暗号还没填";return}
  $("gerr").textContent="对暗号中…";room=c;
  try{const ok=await rest("rpc/room_ok",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
   if(ok!==true){$("gerr").textContent="暗号不对哦";return}}catch(err){$("gerr").textContent="连不上，网不好或者被拦住了，过会儿再试";return}
  me=b.dataset.me;store("mao_room",room);store("mao_me",me);enter()});
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
-who.addEventListener("click",()=>{who.textContent=who.textContent.startsWith("换")?`我是 ${NAME[me]}`:"换人 / 重新对暗号";if(who.dataset.armed){store("mao_me",null);clearInterval(poll);notes=[];lastId=0;showGate();delete who.dataset.armed}else{who.dataset.armed=1;setTimeout(()=>{delete who.dataset.armed;who.textContent=`我是 ${NAME[me]}`},3000)}});
-
-function enter(){gate.hidden=true;feed.hidden=bar.hidden=who.hidden=false;who.textContent=`我是 ${NAME[me]}`;
- if(me==="b"&&!store("mao_hi")){$("hi").hidden=false}
- load(true);clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)load(false)},4000)}
+who.addEventListener("click",()=>{if(who.dataset.armed){store("mao_me",null);clearInterval(poll);notes=[];lastId=0;delete who.dataset.armed;showGate();return}
+ who.dataset.armed=1;who.textContent="再点一下换人";setTimeout(()=>{delete who.dataset.armed;if(me)who.textContent=`我是 ${NAME[me]}`},3000)});
+function enter(){gate.hidden=true;main.hidden=who.hidden=false;who.textContent=`我是 ${NAME[me]}`;seenAt=+(store("mao_seen_"+me)||0);
+ if(me==="b"&&!store("mao_hi"))$("hi").hidden=false;
+ notes=[];lastId=0;load(true);clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)load(false)},4000)}
 $("hiok").addEventListener("click",()=>{$("hi").hidden=true;store("mao_hi","1")});
 
-/* ---------- 读留言 ---------- */
+/* ---------- 读 ---------- */
 async function load(full){if(busy)return;busy=true;
- try{const rows=full||!lastId?(await rest("notes?select=*&order=id.desc&limit=300")).reverse():await rest(`notes?select=*&id=gt.${lastId}&order=id.asc`);
-  if(rows.length){const known=new Set(notes.map(n=>n.id));const add=rows.filter(r=>!known.has(r.id));
-   if(full)notes=rows;else notes=notes.concat(add);lastId=Math.max(lastId,...rows.map(r=>r.id));
-   if(!full&&document.hidden){unseen+=add.filter(r=>r.author!==me).length;document.title=unseen?`(${unseen}) 猫の話`:"猫の話"}
-   render(full||add.length>0)}else if(full)render(true);
+ try{const rows=full?await rest("notes?select=*&order=id.asc&limit=2000"):await rest(`notes?select=*&id=gt.${lastId}&order=id.asc`);
+  const known=new Set(notes.map(n=>n.id)),add=rows.filter(r=>!known.has(r.id));
+  if(full)notes=rows;else notes=notes.concat(add);
+  if(rows.length)lastId=Math.max(lastId,...rows.map(r=>r.id));
+  if(!full&&document.hidden){unseen+=add.filter(r=>r.author!==me).length;document.title=unseen?`(${unseen}) 猫の話`:"猫の話"}
+  if(full||add.length)keepRender();
+  if(!document.hidden)store("mao_seen_"+me,String(lastId));
   if(st.dataset.net){st.textContent="";delete st.dataset.net}}
  catch(err){st.textContent="网有点慢，还在试…";st.dataset.net=1}
  busy=false}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){unseen=0;document.title="猫の話";if(me&&room)load(false)}});
 
-function dayLabel(d){const t=new Date(),y=new Date(t);y.setDate(t.getDate()-1);const same=(a,b)=>a.toDateString()===b.toDateString();
- return same(d,t)?"今天":same(d,y)?"昨天":`${d.getMonth()+1}月${d.getDate()}日`}
+/* ---------- 画卡片 ---------- */
+const when=s=>{const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const hm=s=>{const d=new Date(s);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 function voice(n){const s=Math.max(1,n.audio_secs||1);return `<button type="button" class="vo" data-a="${esc(pub(n.audio_path))}"><i>▶</i><b>${Array.from({length:Math.min(14,4+Math.ceil(s/3))},(_,i)=>`<s style="height:${6+((i*7+s)%5)*3}px;animation-delay:${i*.07}s"></s>`).join("")}</b><em>${s}″</em></button>`}
-function render(stick){const near=stick||window.innerHeight+window.scrollY>=document.body.scrollHeight-160;
- if(!notes.length){feed.innerHTML=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>还空着喵，第一句留给你</p></div>`;return}
- let last="",prevA="";
- feed.innerHTML=notes.map(n=>{const d=new Date(n.created_at),dl=d.toDateString(),mine=n.author===me;let h="";
-  if(dl!==last){h+=`<div class="day">${dayLabel(d)}</div>`;last=dl;prevA=""}
-  const inner=(okPath(n.image_path)?`<img src="${esc(pub(n.image_path))}" loading="lazy" alt="${esc(NAME[n.author]||"")}发的图">`:"")+(okPath(n.audio_path)?voice(n):"")+(n.body?`<span>${esc(n.body)}</span>`:"");
-  h+=`<div class="row${mine?" mine":""}">${n.author!==prevA?`<div class="nm">${esc(NAME[n.author]||"")}</div>`:""}<div class="bb">${inner}</div><div class="tm">${pad(d.getHours())}:${pad(d.getMinutes())}</div></div>`;
-  prevA=n.author;return h}).join("");
- if(near)requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight))}
+const media=n=>(okPath(n.image_path)?`<img src="${esc(pub(n.image_path))}" loading="lazy" alt="${esc(NAME[n.author]||"")}发的图">`:"")+(okPath(n.audio_path)?voice(n):"");
+const pvHtml=k=>(pend[k]||[]).map((p,i)=>`<div><img src="${p.u}" alt="要发的图"><button type="button" data-k="${esc(k)}" data-i="${i}" aria-label="去掉这张">×</button></div>`).join("");
+function render(){
+ const cards=notes.filter(n=>!n.re).sort((a,b)=>b.id-a.id);
+ if(!cards.length){list.innerHTML=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>还空着喵，丢第一张卡吧</p></div>`;return}
+ const kids={};notes.forEach(n=>{if(n.re)(kids[n.re]=kids[n.re]||[]).push(n)});
+ const fresh=n=>n.author!==me&&n.id>seenAt;
+ list.innerHTML=cards.slice(0,shown).map(c=>{const ks=(kids[c.id]||[]).sort((a,b)=>a.id-b.id),hot=fresh(c)||ks.some(fresh),k=String(c.id);
+  return `<article class="c by-${c.author==="b"?"b":"a"}${hot?" new":""}" data-id="${k}">
+   ${c.body?`<div class="tx">${esc(c.body)}</div>`:""}${c.image_path||c.audio_path?`<div class="ph">${media(c)}</div>`:""}
+   <div class="meta"><span class="chip ${c.author==="b"?"b":""}">${esc(NAME[c.author]||"")}</span>${when(c.created_at)}${hot?`<span class="newtag">· 有新的</span>`:""}</div>
+   ${ks.length?`<div class="th">${ks.map(r=>`<div class="b${r.author===me?" mine":""}${fresh(r)?" fresh":""}">${media(r)}${r.body?`<span>${esc(r.body)}</span>`:""}<small>${esc(NAME[r.author]||"")} · ${hm(r.created_at)}</small></div>`).join("")}</div>`:""}
+   <form class="rp"><label class="ib sm" title="发图">${IMG}<input type="file" accept="image/*" multiple hidden></label><button type="button" class="ib sm mic" data-k="${k}" title="回一段语音">${MIC}</button><input placeholder="回一句…" aria-label="回复这张卡"><button class="send" type="submit">回</button></form>
+   <div class="pv">${pvHtml(k)}</div>
+  </article>`}).join("")+(cards.length>shown?`<button type="button" class="more">再往前翻（还有 ${cards.length-shown} 张）</button>`:"")}
+function keepRender(){const vals={},a=document.activeElement,fid=a&&a.matches&&a.matches(".rp input:not([type=file])")?a.closest(".c").dataset.id:null,sel=fid?[a.selectionStart,a.selectionEnd]:null;
+ list.querySelectorAll(".c").forEach(c=>{const i=c.querySelector(".rp input:not([type=file])");if(i&&i.value)vals[c.dataset.id]=i.value});
+ render();
+ list.querySelectorAll(".c").forEach(c=>{const i=c.querySelector(".rp input:not([type=file])");if(!i)return;if(vals[c.dataset.id])i.value=vals[c.dataset.id];
+  if(c.dataset.id===fid){i.focus();try{i.setSelectionRange(sel[0],sel[1])}catch(e){}}})}
 
-/* ---------- 发留言 ---------- */
+/* ---------- 发 ---------- */
 async function upload(blob,ext){const p=`${room}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}.${ext}`;
  const r=await fetch(`${U}/storage/v1/object/media/${p.split("/").map(encodeURIComponent).join("/")}`,{method:"POST",headers:{apikey:K,"Content-Type":blob.type||"application/octet-stream"},body:blob});
  if(!r.ok)throw new Error("upload "+r.status);return p}
 async function post(row){const out=await rest("notes",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({author:me,...row})});
- if(Array.isArray(out)&&out[0]&&!notes.some(n=>n.id===out[0].id)){notes.push(out[0]);lastId=Math.max(lastId,out[0].id);render(true)}}
-async function shrink(fl){if(!/^image\/(jpeg|png|webp)$/.test(fl.type))return fl;
- try{const bm=await createImageBitmap(fl),k=Math.min(1,1600/Math.max(bm.width,bm.height));if(k===1&&fl.size<1200000)return fl;
+ const n=Array.isArray(out)?out[0]:null;if(n&&!notes.some(x=>x.id===n.id)){notes.push(n);lastId=Math.max(lastId,n.id);store("mao_seen_"+me,String(lastId))}return n}
+async function shrink(x){if(!/^image\/(jpeg|png|webp)$/.test(x.type))return x;
+ try{const bm=await createImageBitmap(x),k=Math.min(1,1600/Math.max(bm.width,bm.height));if(k===1&&x.size<1200000)return x;
   const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);
-  return await new Promise(r=>c.toBlob(b=>r(b||fl),"image/jpeg",.86))}catch(e){return fl}}
+  return await new Promise(r=>c.toBlob(b=>r(b||x),"image/jpeg",.86))}catch(e){return x}}
 const extOf=b=>/png/.test(b.type)?"png":/gif/.test(b.type)?"gif":/webp/.test(b.type)?"webp":"jpg";
 const isImg=x=>x&&/^image\//.test(x.type);
-function showPrev(){prev.innerHTML=pend.map((p,i)=>`<div><img src="${p.u}" alt="要发的图"><button type="button" data-i="${i}" aria-label="去掉">×</button></div>`).join("")}
-function addPend(list){for(const x of list)if(isImg(x)&&pend.length<9)pend.push({f:x,u:URL.createObjectURL(x)});showPrev()}
-fi.addEventListener("change",()=>{addPend([...fi.files]);fi.value=""});
-prev.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const p=pend.splice(+b.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.u);showPrev()});
-txt.addEventListener("paste",e=>{const fs=[...(e.clipboardData?.files||[])].filter(isImg);if(fs.length){e.preventDefault();addPend(fs)}});
-document.addEventListener("dragover",e=>{if(!bar.hidden)e.preventDefault()});
-document.addEventListener("drop",e=>{const fs=[...(e.dataTransfer?.files||[])].filter(isImg);if(fs.length&&!bar.hidden){e.preventDefault();addPend(fs)}});
-txt.addEventListener("input",()=>{txt.style.height="auto";txt.style.height=Math.min(140,txt.scrollHeight)+"px"});
+async function upImg(x){const b=await shrink(x);return upload(b,extOf(b))}
+function showPv(k){if(k)keepRender();else pv0.innerHTML=pvHtml("")}
+function addPend(k,files){const l=pend[k]=pend[k]||[];for(const x of files)if(isImg(x)&&l.length<9)l.push({f:x,u:URL.createObjectURL(x)});showPv(k)}
+function clearPend(k){(pend[k]||[]).forEach(p=>URL.revokeObjectURL(p.u));delete pend[k]}
+async function sendFrom(k,text,done){const imgs=(pend[k]||[]).slice();if(!text&&!imgs.length)return;
+ try{if(!k){if(imgs.length){st.textContent=`传图中 1/${imgs.length}…`;const card=await post({body:text||null,image_path:await upImg(imgs[0].f)});
+    for(let i=1;i<imgs.length;i++){st.textContent=`传图中 ${i+1}/${imgs.length}…`;await post({image_path:await upImg(imgs[i].f),re:card.id})}}
+   else await post({body:text})}
+  else{const re=+k;for(let i=0;i<imgs.length;i++){st.textContent=`传图中 ${i+1}/${imgs.length}…`;await post({image_path:await upImg(imgs[i].f),re})}if(text)await post({body:text,re})}
+  clearPend(k);st.textContent="";done();keepRender();if(!k)pv0.innerHTML=""}
+ catch(err){st.textContent="没发出去，网不好的话等等再点一次"}}
+f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector(".drop");b.disabled=true;await sendFrom("",txt.value.trim(),()=>{txt.value=""});b.disabled=false});
 txt.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();f.requestSubmit()}});
-f.addEventListener("submit",async e=>{e.preventDefault();const t=txt.value.trim();if(!t&&!pend.length)return;go.disabled=true;
- try{const imgs=pend.slice();for(let i=0;i<imgs.length;i++){st.textContent=`传图中 ${i+1}/${imgs.length}…`;const b=await shrink(imgs[i].f);const p=await upload(b,extOf(b));await post({image_path:p,body:i===imgs.length-1&&t?t:null})}
-  if(!imgs.length)await post({body:t});
-  pend.forEach(p=>URL.revokeObjectURL(p.u));pend=[];showPrev();txt.value="";txt.style.height="";st.textContent=""}
- catch(err){st.textContent="没发出去，网不好的话等等再点一次"}
- go.disabled=false});
+txt.addEventListener("paste",e=>{const fs=[...(e.clipboardData?.files||[])].filter(isImg);if(fs.length){e.preventDefault();addPend("",fs)}});
+fi.addEventListener("change",()=>{addPend("",[...fi.files]);fi.value=""});
+list.addEventListener("submit",async e=>{const fm=e.target.closest(".rp");if(!fm)return;e.preventDefault();const k=fm.closest(".c").dataset.id,inp=fm.querySelector("input:not([type=file])");
+ await sendFrom(k,inp.value.trim(),()=>{inp.value=""})});
+list.addEventListener("change",e=>{const inp=e.target.closest(".rp input[type=file]");if(!inp)return;const fs=[...inp.files];inp.value="";addPend(inp.closest(".c").dataset.id,fs)});
+list.addEventListener("paste",e=>{const inp=e.target.closest(".rp input:not([type=file])");if(!inp)return;const fs=[...(e.clipboardData?.files||[])].filter(isImg);if(fs.length){e.preventDefault();addPend(inp.closest(".c").dataset.id,fs)}});
+document.addEventListener("dragover",e=>{if(!main.hidden)e.preventDefault()});
+document.addEventListener("drop",e=>{if(main.hidden)return;const fs=[...(e.dataTransfer?.files||[])].filter(isImg);if(!fs.length)return;e.preventDefault();const c=e.target.closest&&e.target.closest(".c");addPend(c?c.dataset.id:"",fs)});
 
 /* ---------- 语音 ---------- */
 let rec=null,recT=null,recAt=0;
-const mic=$("mic"),recbar=$("recbar"),rect=$("rect");
-mic.addEventListener("click",async()=>{if(rec)return;
+const recb=$("recb"),rect=$("rect");
+async function startRec(k){if(rec)return;
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){st.textContent="这个浏览器录不了音，用手机自带的浏览器（Safari / Chrome）打开试试";return}
  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(err){st.textContent="没拿到麦克风，要在浏览器里允许一下";return}
  const type=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
  const chunks=[];rec=new MediaRecorder(stream,type?{mimeType:type}:undefined);rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recT);recbar.hidden=true;const cancel=rec._cancel,secs=Math.max(1,Math.round((Date.now()-recAt)/1000)),mt=rec.mimeType||type||"audio/webm";rec=null;
-  if(cancel||!chunks.length)return;const blob=new Blob(chunks,{type:mt});st.textContent="传语音中…";
-  try{const p=await upload(blob,/mp4|aac|m4a/.test(mt)?"m4a":"webm");await post({audio_path:p,audio_secs:secs});st.textContent=""}catch(err){st.textContent="语音没发出去，再录一次试试"}};
- rec.start();recAt=Date.now();recbar.hidden=false;rect.textContent="录音中 0″";
- recT=setInterval(()=>{const s=Math.round((Date.now()-recAt)/1000);rect.textContent=`录音中 ${s}″（最长 60″）`;if(s>=60&&rec)rec.stop()},500)});
+ rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recT);recb.hidden=true;const cancel=rec._cancel,secs=Math.max(1,Math.round((Date.now()-recAt)/1000)),mt=rec.mimeType||type||"audio/webm";rec=null;
+  if(cancel||!chunks.length)return;st.textContent="传语音中…";
+  try{const p=await upload(new Blob(chunks,{type:mt}),/mp4|aac|m4a/.test(mt)?"m4a":"webm");await post({audio_path:p,audio_secs:secs,re:k?+k:null});st.textContent="";keepRender()}catch(err){st.textContent="语音没发出去，再录一次试试"}};
+ rec.start();recAt=Date.now();recb.hidden=false;const tag=k?"回这张卡":"丢一张新卡";rect.textContent=`录音中 0″ · ${tag}`;
+ recT=setInterval(()=>{const s=Math.round((Date.now()-recAt)/1000);rect.textContent=`录音中 ${s}″ · ${tag}`;if(s>=60&&rec)rec.stop()},500)}
 $("rsend").addEventListener("click",()=>{if(rec&&rec.state!=="inactive")rec.stop()});
 $("rcancel").addEventListener("click",()=>{if(rec&&rec.state!=="inactive"){rec._cancel=true;rec.stop()}});
+
+/* ---------- 点来点去 ---------- */
 let player=null,playing=null;
-feed.addEventListener("click",e=>{const im=e.target.closest(".bb img");if(im){lbi.src=im.src;lb.hidden=false;return}
+document.addEventListener("click",e=>{
+ const x=e.target.closest(".pv button[data-i]");if(x){const k=x.dataset.k,l=pend[k]||[],p=l.splice(+x.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.u);if(!l.length)delete pend[k];showPv(k);return}
+ const m=e.target.closest(".mic");if(m){startRec(m.dataset.k||"");return}
+ if(e.target.closest(".more")){shown+=20;keepRender();return}
+ const im=e.target.closest(".c img");if(im&&!im.closest(".pv")){lbi.src=im.src;lb.hidden=false;return}
  const v=e.target.closest(".vo");if(!v)return;
  if(playing===v){player.pause();return}
- if(player){player.pause()}
+ if(player)player.pause();
  player=new Audio(v.dataset.a);playing=v;v.classList.add("on");v.querySelector("i").textContent="❚❚";
  const end=()=>{v.classList.remove("on");v.querySelector("i").textContent="▶";if(playing===v)playing=null};
  player.addEventListener("pause",end);player.addEventListener("ended",end);
- player.play().catch(()=>{end();st.textContent="这条语音放不出来，可能是格式这台手机不认"})});
+ player.play().catch(()=>{end();st.textContent="这条语音放不出来，可能是这台手机不认这个格式"})});
 lb.addEventListener("click",()=>{lb.hidden=true;lbi.removeAttribute("src")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lb.hidden){lb.hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lb.hidden){lb.hidden=true;lbi.removeAttribute("src")}});
 
 if(room&&me)enter();else showGate();
 }
