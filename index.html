@@ -88,7 +88,11 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 .c.by-b{border-left-color:#ffa8c6}
 .c.new{box-shadow:0 0 0 3px #ffb3cc,0 5px 0 var(--line)}
 .c .tx{white-space:pre-wrap;overflow-wrap:anywhere}
-.c>.ph img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin-top:6px;cursor:zoom-in;background:var(--paw)}
+.g{display:grid;gap:4px;margin-top:6px;width:min(100%,264px)}
+.g img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--paw)}
+.g.n1{width:auto}.g.n1 img{width:auto;max-width:min(200px,60vw);max-height:200px;aspect-ratio:auto;object-fit:contain;border-radius:12px}
+.g.n2,.g.n4{grid-template-columns:repeat(2,1fr);width:min(100%,180px)}
+.g.n3,.g.n5,.g.n6,.g.n7,.g.n8,.g.n9{grid-template-columns:repeat(3,1fr)}
 .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:8px}
 .chip{border-radius:999px;padding:1px 9px;color:#fff;background:var(--deep)}.chip.b{background:#ff9fbf}
 .newtag{color:var(--deep);font-weight:700}
@@ -114,8 +118,8 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 .b{max-width:88%;align-self:flex-start;background:var(--bg);border:1.5px solid var(--line);border-radius:16px 16px 16px 5px;padding:6px 11px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .b.mine{align-self:flex-end;background:var(--me);color:var(--meink);border-color:transparent;border-radius:16px 16px 5px 16px}
 .b.fresh{box-shadow:0 0 0 2px #ffb3cc}
-.b img{display:block;max-width:min(210px,56vw);max-height:240px;border-radius:10px;cursor:zoom-in;background:var(--paw)}
-.b img+.vo,.b img+span,.b .vo+span{margin-top:4px}
+.b .g{margin-top:0;width:min(100%,200px)}.b .g.n2,.b .g.n4{width:min(100%,150px)}.b .g.n1{width:auto}.b .g.n1 img{max-width:min(150px,45vw);max-height:150px}
+.b .g+.vo,.b .g+span,.b .vo+span{margin-top:4px}
 .b small{display:block;font-size:11px;opacity:.7;margin-top:2px}
 .rp{display:flex;gap:6px;margin-top:10px;align-items:center}
 .rp input:not([type=file]){flex:1;font-size:16px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;background:var(--bg)}
@@ -156,6 +160,9 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 <style>
 .lb{position:fixed;inset:0;z-index:20;background:rgba(40,16,28,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
 .lb[hidden]{display:none}.lb img{max-width:100%;max-height:100%;border-radius:12px}
+.lbn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#d9578a;font-size:26px;line-height:1;cursor:pointer}
+.lbn.prev{left:10px}.lbn.next{right:10px}
+.lbc{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#fff;font-size:14px}
 #hi{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center}
 #hi[hidden]{display:none}
 #hi svg{width:min(56vw,240px);height:auto;animation:bob 3s ease-in-out infinite}
@@ -163,7 +170,7 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 #hi p{margin:0;max-width:22em;color:var(--ink);white-space:pre-line}
 #hi button{border:0;border-radius:999px;padding:0 28px;min-height:50px;font-size:17px;background:var(--pink);color:#fff;box-shadow:0 6px 0 var(--deep)}
 </style>
-<div class="lb" id="lb" hidden><img alt="大图"></div>
+<div class="lb" id="lb" hidden><img alt="大图"><button type="button" class="lbn prev" aria-label="上一张">‹</button><button type="button" class="lbn next" aria-label="下一张">›</button><span class="lbc"></span></div>
 <div id="hi" hidden>
  <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#cat"/></svg>
  <h2>猫猫，欢迎回来</h2>
@@ -237,14 +244,15 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){unseen=0;
 const when=s=>{const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const hm=s=>{const d=new Date(s);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 function voice(n){const s=Math.max(1,n.audio_secs||1);return `<button type="button" class="vo" data-a="${esc(pub(n.audio_path))}"><i>▶</i><b>${Array.from({length:Math.min(14,4+Math.ceil(s/3))},(_,i)=>`<s style="height:${6+((i*7+s)%5)*3}px;animation-delay:${i*.07}s"></s>`).join("")}</b><em>${s}″</em></button>`}
-const media=n=>(okPath(n.image_path)?`<img src="${esc(pub(n.image_path))}" loading="lazy" alt="${esc(NAME[n.author]||"")}发的图">`:"")+(okPath(n.audio_path)?voice(n):"");
+const imgsOf=n=>(Array.isArray(n.images)?n.images:[]).concat(n.image_path?[n.image_path]:[]).filter(okPath).slice(0,9);
+const media=n=>{const l=imgsOf(n);return (l.length?`<div class="g n${l.length}">${l.map(p=>`<img src="${esc(pub(p))}" loading="lazy" alt="${esc(NAME[n.author]||"")}发的图">`).join("")}</div>`:"")+(okPath(n.audio_path)?voice(n):"")};
 const pvHtml=k=>(pend[k]||[]).map((p,i)=>`<div><img src="${p.u}" alt="要发的图"><button type="button" data-k="${esc(k)}" data-i="${i}" aria-label="去掉这张">×</button></div>`).join("");
 const TAGS=["生活感悟","生活真理","想做的事","关于我们","闲来无事","乱七八糟"];
 const AUTO=14*864e5,NEVER="1970-01-01T00:00:00Z";
 let picking=null;const opened=new Set();
 function cardHtml(c,ks,fresh,inArch){const hot=fresh(c)||ks.some(fresh),k=String(c.id);
  return `<article class="c by-${c.author==="b"?"b":"a"}${hot?" new":""}${inArch?" inarch":""}" data-id="${k}">
-   ${c.body?`<div class="tx">${esc(c.body)}</div>`:""}${c.image_path||c.audio_path?`<div class="ph">${media(c)}</div>`:""}
+   ${c.body?`<div class="tx">${esc(c.body)}</div>`:""}${imgsOf(c).length||c.audio_path?`<div class="ph">${media(c)}</div>`:""}
    <div class="meta"><span class="chip ${c.author==="b"?"b":""}">${esc(NAME[c.author]||"")}</span>${when(c.created_at)}${hot?`<span class="newtag">· 有新的</span>`:""}${inArch&&c.tag?`<span>· ${esc(c.tag)}</span>`:""}
     <span class="acts">${inArch?`<button type="button" class="act" data-out="${k}">拿出来</button><button type="button" class="act" data-pick="${k}">改分类</button><button type="button" class="act" data-fold="${k}">收回去</button>`:`<button type="button" class="act" data-pick="${k}">收起</button>`}${c.author===me?`<button type="button" class="del" data-del="${k}" data-kids="${ks.length}">删</button>`:""}</span></div>
    ${picking===k?`<div class="tagpick">${inArch?"改成":"收进"}：${TAGS.map(t=>`<button type="button" data-tag="${t}" data-k="${k}"${(c.tag||"乱七八糟")===t&&inArch?' class="on"':""}>${t}</button>`).join("")}<button type="button" class="cancel" data-pick="${k}">算了</button></div>`:""}
@@ -262,7 +270,7 @@ function render(){
  const act=all.filter(c=>!isArch(c)).sort((x,y)=>y.id-x.id),arch=all.filter(isArch).sort((x,y)=>(last[y.id]||0)-(last[x.id]||0));
  const tagOf=c=>TAGS.includes(c.tag)?c.tag:"乱七八糟";
  const ac=c=>{const ks=kids[c.id]||[];if(opened.has(String(c.id)))return cardHtml(c,ks,fresh,true);
-  const sum=c.body?c.body.slice(0,60)+(c.body.length>60?"…":""):c.image_path?"［图片］":c.audio_path?"［语音］":"";
+  const sum=c.body?c.body.slice(0,60)+(c.body.length>60?"…":""):imgsOf(c).length?`［${imgsOf(c).length} 张图］`:c.audio_path?"［语音］":"";
   return `<button type="button" class="ac" data-open="${c.id}"><span class="tx">${esc(sum)}</span><span class="meta">${esc(NAME[c.author]||"")} · ${when(c.created_at)} · ${ks.length} 句来回</span></button>`};
  const archHtml=arch.length?`<details class="arch"${archOpen?" open":""}><summary>归档 · ${arch.length} 张<small>（两个星期没动的会自己收进来，也可以手动收）</small></summary>${TAGS.map(t=>{const l=arch.filter(c=>tagOf(c)===t);return l.length?`<div class="tg"><h4>${t} <small>${l.length}</small></h4><div class="al">${l.map(ac).join("")}</div></div>`:""}).join("")}</details>`:"";
  list.innerHTML=(act.length?"":`<p class="empty">新的都聊完了，旧的在下面归档里</p>`)+act.slice(0,shown).map(c=>cardHtml(c,kids[c.id]||[],fresh,false)).join("")+(act.length>shown?`<button type="button" class="more">再往前翻（还有 ${act.length-shown} 张）</button>`:"")+archHtml}
@@ -293,10 +301,8 @@ function showPv(k){if(k)keepRender();else pv0.innerHTML=pvHtml("")}
 function addPend(k,files){const l=pend[k]=pend[k]||[];for(const x of files)if(isImg(x)&&l.length<9)l.push({f:x,u:URL.createObjectURL(x)});showPv(k)}
 function clearPend(k){(pend[k]||[]).forEach(p=>URL.revokeObjectURL(p.u));delete pend[k]}
 async function sendFrom(k,text,done){const imgs=(pend[k]||[]).slice();if(!text&&!imgs.length)return;
- try{if(!k){if(imgs.length){st.textContent=`传图中 1/${imgs.length}…`;const card=await post({body:text||null,image_path:await upImg(imgs[0].f)});
-    for(let i=1;i<imgs.length;i++){st.textContent=`传图中 ${i+1}/${imgs.length}…`;await post({image_path:await upImg(imgs[i].f),re:card.id})}}
-   else await post({body:text})}
-  else{const re=+k;for(let i=0;i<imgs.length;i++){st.textContent=`传图中 ${i+1}/${imgs.length}…`;await post({image_path:await upImg(imgs[i].f),re})}if(text)await post({body:text,re})}
+ try{const paths=[];for(let i=0;i<imgs.length;i++){st.textContent=`传图中 ${i+1}/${imgs.length}…`;paths.push(await upImg(imgs[i].f))}
+   const row={body:text||null};if(paths.length)row.images=paths;if(k)row.re=+k;await post(row);
   clearPend(k);st.textContent="";done();keepRender();if(!k)pv0.innerHTML=""}
  catch(err){st.textContent="没发出去，网不好的话等等再点一次"}}
 f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector(".drop");b.disabled=true;await sendFrom("",txt.value.trim(),()=>{txt.value=""});b.disabled=false});
@@ -343,7 +349,7 @@ document.addEventListener("click",e=>{
  const x=e.target.closest(".pv button[data-i]");if(x){const k=x.dataset.k,l=pend[k]||[],p=l.splice(+x.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.u);if(!l.length)delete pend[k];showPv(k);return}
  const m=e.target.closest(".mic");if(m){startRec(m.dataset.k||"");return}
  if(e.target.closest(".more")){shown+=20;keepRender();return}
- const im=e.target.closest(".c img");if(im&&!im.closest(".pv")){lbi.src=im.src;lb.hidden=false;return}
+ const im=e.target.closest(".g img");if(im){lbSet=[...im.parentNode.querySelectorAll("img")].map(x=>x.src);lbAt=lbSet.indexOf(im.src);lbShow();lb.hidden=false;return}
  const v=e.target.closest(".vo");if(!v)return;
  if(playing===v){player.pause();return}
  if(player)player.pause();
@@ -351,8 +357,16 @@ document.addEventListener("click",e=>{
  const end=()=>{v.classList.remove("on");v.querySelector("i").textContent="▶";if(playing===v)playing=null};
  player.addEventListener("pause",end);player.addEventListener("ended",end);
  player.play().catch(()=>{end();st.textContent="这条语音放不出来，可能是这台手机不认这个格式"})});
-lb.addEventListener("click",()=>{lb.hidden=true;lbi.removeAttribute("src")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lb.hidden){lb.hidden=true;lbi.removeAttribute("src")}});
+let lbSet=[],lbAt=0,tx0=null;
+const lbc=lb.querySelector(".lbc"),lbp=lb.querySelector(".prev"),lbx=lb.querySelector(".next");
+function lbShow(){lbi.src=lbSet[lbAt]||"";const many=lbSet.length>1;lbp.hidden=lbx.hidden=!many;lbc.textContent=many?`${lbAt+1} / ${lbSet.length}`:""}
+function lbGo(d){if(lbSet.length<2)return;lbAt=(lbAt+d+lbSet.length)%lbSet.length;lbShow()}
+function lbClose(){lb.hidden=true;lbi.removeAttribute("src")}
+lb.addEventListener("click",e=>{if(e.target===lbp){lbGo(-1);return}if(e.target===lbx){lbGo(1);return}lbClose()});
+lb.addEventListener("touchstart",e=>{tx0=e.touches[0].clientX},{passive:true});
+lb.addEventListener("touchend",e=>{if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0;tx0=null;if(Math.abs(dx)>40){lbGo(dx<0?1:-1);lb.dataset.swiped="1";setTimeout(()=>delete lb.dataset.swiped,350)}});
+lb.addEventListener("click",e=>{if(lb.dataset.swiped)e.stopImmediatePropagation()},true);
+document.addEventListener("keydown",e=>{if(lb.hidden)return;if(e.key==="Escape")lbClose();else if(e.key==="ArrowLeft")lbGo(-1);else if(e.key==="ArrowRight")lbGo(1)});
 
 if(room&&me)enter();else showGate();
 }
