@@ -92,6 +92,21 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:8px}
 .chip{border-radius:999px;padding:1px 9px;color:#fff;background:var(--deep)}.chip.b{background:#ff9fbf}
 .newtag{color:var(--deep);font-weight:700}
+.acts{margin-left:auto;display:flex;gap:2px;align-items:center}.acts .del{margin-left:0}
+.act{border:0;background:transparent;color:var(--soft);font-size:12px;padding:2px 8px;min-height:28px;border-radius:999px;cursor:pointer}
+.act:hover{background:var(--bg)}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--soft)}
+.tagpick button{border:1.5px solid var(--line);background:var(--bg);color:var(--deep);border-radius:999px;min-height:34px;padding:0 12px;font-size:13px}
+.tagpick button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.tagpick .cancel{color:var(--soft)}
+.arch{margin-top:8px}
+.arch summary{cursor:pointer;color:var(--deep);font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.arch summary small{color:var(--soft);font-size:12px}
+.tg{margin-top:12px}.tg h4{margin:0 0 6px;font-size:15px;color:var(--deep)}.tg h4 small{color:var(--soft);font-weight:400}
+.al{display:flex;flex-direction:column;gap:8px}
+.ac{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;opacity:.85;color:inherit;font-size:14px}
+.ac .tx{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.ac .meta{display:block;margin-top:2px}
+.c.inarch{border-style:dashed}
 .del{margin-left:auto;border:0;background:transparent;color:var(--soft);font-size:12px;padding:2px 8px;min-height:28px;border-radius:999px;cursor:pointer}
 .del.arm{background:var(--deep);color:#fff}
 .b .del{margin-left:4px;min-height:24px;font-size:11px;color:inherit;opacity:.75}.b .del.arm{opacity:1}
@@ -224,19 +239,37 @@ const hm=s=>{const d=new Date(s);return `${pad(d.getHours())}:${pad(d.getMinutes
 function voice(n){const s=Math.max(1,n.audio_secs||1);return `<button type="button" class="vo" data-a="${esc(pub(n.audio_path))}"><i>▶</i><b>${Array.from({length:Math.min(14,4+Math.ceil(s/3))},(_,i)=>`<s style="height:${6+((i*7+s)%5)*3}px;animation-delay:${i*.07}s"></s>`).join("")}</b><em>${s}″</em></button>`}
 const media=n=>(okPath(n.image_path)?`<img src="${esc(pub(n.image_path))}" loading="lazy" alt="${esc(NAME[n.author]||"")}发的图">`:"")+(okPath(n.audio_path)?voice(n):"");
 const pvHtml=k=>(pend[k]||[]).map((p,i)=>`<div><img src="${p.u}" alt="要发的图"><button type="button" data-k="${esc(k)}" data-i="${i}" aria-label="去掉这张">×</button></div>`).join("");
-function render(){
- const cards=notes.filter(n=>!n.re).sort((a,b)=>b.id-a.id);
- if(!cards.length){list.innerHTML=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>还空着喵，丢第一张卡吧</p></div>`;return}
- const kids={};notes.forEach(n=>{if(n.re)(kids[n.re]=kids[n.re]||[]).push(n)});
- const fresh=n=>n.author!==me&&n.id>seenAt;
- list.innerHTML=cards.slice(0,shown).map(c=>{const ks=(kids[c.id]||[]).sort((a,b)=>a.id-b.id),hot=fresh(c)||ks.some(fresh),k=String(c.id);
-  return `<article class="c by-${c.author==="b"?"b":"a"}${hot?" new":""}" data-id="${k}">
+const TAGS=["生活感悟","生活真理","想做的事","关于我们","闲来无事","乱七八糟"];
+const AUTO=14*864e5,NEVER="1970-01-01T00:00:00Z";
+let picking=null;const opened=new Set();
+function cardHtml(c,ks,fresh,inArch){const hot=fresh(c)||ks.some(fresh),k=String(c.id);
+ return `<article class="c by-${c.author==="b"?"b":"a"}${hot?" new":""}${inArch?" inarch":""}" data-id="${k}">
    ${c.body?`<div class="tx">${esc(c.body)}</div>`:""}${c.image_path||c.audio_path?`<div class="ph">${media(c)}</div>`:""}
-   <div class="meta"><span class="chip ${c.author==="b"?"b":""}">${esc(NAME[c.author]||"")}</span>${when(c.created_at)}${hot?`<span class="newtag">· 有新的</span>`:""}${c.author===me?`<button type="button" class="del" data-del="${k}" data-kids="${ks.length}">删</button>`:""}</div>
+   <div class="meta"><span class="chip ${c.author==="b"?"b":""}">${esc(NAME[c.author]||"")}</span>${when(c.created_at)}${hot?`<span class="newtag">· 有新的</span>`:""}${inArch&&c.tag?`<span>· ${esc(c.tag)}</span>`:""}
+    <span class="acts">${inArch?`<button type="button" class="act" data-out="${k}">拿出来</button><button type="button" class="act" data-pick="${k}">改分类</button><button type="button" class="act" data-fold="${k}">收回去</button>`:`<button type="button" class="act" data-pick="${k}">收起</button>`}${c.author===me?`<button type="button" class="del" data-del="${k}" data-kids="${ks.length}">删</button>`:""}</span></div>
+   ${picking===k?`<div class="tagpick">${inArch?"改成":"收进"}：${TAGS.map(t=>`<button type="button" data-tag="${t}" data-k="${k}"${(c.tag||"乱七八糟")===t&&inArch?' class="on"':""}>${t}</button>`).join("")}<button type="button" class="cancel" data-pick="${k}">算了</button></div>`:""}
    ${ks.length?`<div class="th">${ks.map(r=>`<div class="b${r.author===me?" mine":""}${fresh(r)?" fresh":""}">${media(r)}${r.body?`<span>${esc(r.body)}</span>`:""}<small>${esc(NAME[r.author]||"")} · ${hm(r.created_at)}${r.author===me?`<button type="button" class="del" data-del="${r.id}" data-kids="0">删</button>`:""}</small></div>`).join("")}</div>`:""}
    <form class="rp"><label class="ib sm" title="发图">${IMG}<input type="file" accept="image/*" multiple hidden></label><button type="button" class="ib sm mic" data-k="${k}" title="回一段语音">${MIC}</button><input placeholder="回一句…" aria-label="回复这张卡"><button class="send" type="submit">回</button></form>
    <div class="pv">${pvHtml(k)}</div>
-  </article>`}).join("")+(cards.length>shown?`<button type="button" class="more">再往前翻（还有 ${cards.length-shown} 张）</button>`:"")}
+  </article>`}
+function render(){
+ const all=notes.filter(n=>!n.re);
+ if(!all.length){list.innerHTML=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>还空着喵，丢第一张卡吧</p></div>`;return}
+ const kids={},last={};notes.forEach(n=>{if(n.re)(kids[n.re]=kids[n.re]||[]).push(n);const cid=n.re||n.id,t=Date.parse(n.created_at);if(!(last[cid]>=t))last[cid]=t});
+ Object.values(kids).forEach(l=>l.sort((x,y)=>x.id-y.id));
+ const isArch=c=>{const la=last[c.id];return c.archived_at?la<=Date.parse(c.archived_at):Date.now()-la>AUTO};
+ const fresh=n=>n.author!==me&&n.id>seenAt;
+ const act=all.filter(c=>!isArch(c)).sort((x,y)=>y.id-x.id),arch=all.filter(isArch).sort((x,y)=>(last[y.id]||0)-(last[x.id]||0));
+ const tagOf=c=>TAGS.includes(c.tag)?c.tag:"乱七八糟";
+ const ac=c=>{const ks=kids[c.id]||[];if(opened.has(String(c.id)))return cardHtml(c,ks,fresh,true);
+  const sum=c.body?c.body.slice(0,60)+(c.body.length>60?"…":""):c.image_path?"［图片］":c.audio_path?"［语音］":"";
+  return `<button type="button" class="ac" data-open="${c.id}"><span class="tx">${esc(sum)}</span><span class="meta">${esc(NAME[c.author]||"")} · ${when(c.created_at)} · ${ks.length} 句来回</span></button>`};
+ const archHtml=arch.length?`<details class="arch"${archOpen?" open":""}><summary>归档 · ${arch.length} 张<small>（两个星期没动的会自己收进来，也可以手动收）</small></summary>${TAGS.map(t=>{const l=arch.filter(c=>tagOf(c)===t);return l.length?`<div class="tg"><h4>${t} <small>${l.length}</small></h4><div class="al">${l.map(ac).join("")}</div></div>`:""}).join("")}</details>`:"";
+ list.innerHTML=(act.length?"":`<p class="empty">新的都聊完了，旧的在下面归档里</p>`)+act.slice(0,shown).map(c=>cardHtml(c,kids[c.id]||[],fresh,false)).join("")+(act.length>shown?`<button type="button" class="more">再往前翻（还有 ${act.length-shown} 张）</button>`:"")+archHtml}
+let archOpen=false;
+async function patch(id,data){st.textContent="收拾中…";
+ try{const out=await rest(`notes?id=eq.${id}`,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(data)});
+  const n=Array.isArray(out)?out[0]:null;if(n){const i=notes.findIndex(x=>x.id===n.id);if(i>=0)notes[i]=n}st.textContent="";keepRender()}catch(err){st.textContent="没弄好，网不好的话等等再试"}}
 function keepRender(){const vals={},a=document.activeElement,fid=a&&a.matches&&a.matches(".rp input:not([type=file])")?a.closest(".c").dataset.id:null,sel=fid?[a.selectionStart,a.selectionEnd]:null;
  list.querySelectorAll(".c").forEach(c=>{const i=c.querySelector(".rp input:not([type=file])");if(i&&i.value)vals[c.dataset.id]=i.value});
  render();
@@ -297,7 +330,14 @@ $("rcancel").addEventListener("click",()=>{if(rec&&rec.state!=="inactive"){rec._
 let player=null,playing=null;
 async function delNote(id){st.textContent="删除中…";
  try{await rest(`notes?id=eq.${id}`,{method:"DELETE"});notes=notes.filter(n=>n.id!==id&&n.re!==id);st.textContent="";keepRender()}catch(err){st.textContent="没删掉，网不好的话等等再试"}}
+list.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.arch"))archOpen=e.target.open},true);
 document.addEventListener("click",e=>{
+ const pk=e.target.closest("[data-pick]");if(pk){picking=picking===pk.dataset.pick?null:pk.dataset.pick;keepRender();return}
+ const tg=e.target.closest("[data-tag]");if(tg){const id=+tg.dataset.k,c=notes.find(n=>n.id===id),inA=!!(tg.closest(".inarch"));picking=null;
+  patch(id,inA&&c&&c.archived_at&&c.archived_at!==NEVER?{tag:tg.dataset.tag}:{tag:tg.dataset.tag,archived_at:new Date().toISOString()});return}
+ const ot=e.target.closest("[data-out]");if(ot){opened.delete(ot.dataset.out);patch(+ot.dataset.out,{archived_at:NEVER});return}
+ const op=e.target.closest("[data-open]");if(op){opened.add(op.dataset.open);keepRender();return}
+ const fd=e.target.closest("[data-fold]");if(fd){opened.delete(fd.dataset.fold);keepRender();return}
  const dl=e.target.closest(".del");if(dl){if(!dl.classList.contains("arm")){dl.classList.add("arm");dl.textContent=+dl.dataset.kids?"再点一下，连下面的回复一起删":"再点一下删掉";setTimeout(()=>{if(dl.isConnected){dl.classList.remove("arm");dl.textContent="删"}},3000);return}
   delNote(+dl.dataset.del);return}
  const x=e.target.closest(".pv button[data-i]");if(x){const k=x.dataset.k,l=pend[k]||[],p=l.splice(+x.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.u);if(!l.length)delete pend[k];showPv(k);return}
