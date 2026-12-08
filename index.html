@@ -92,6 +92,9 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:8px}
 .chip{border-radius:999px;padding:1px 9px;color:#fff;background:var(--deep)}.chip.b{background:#ff9fbf}
 .newtag{color:var(--deep);font-weight:700}
+.del{margin-left:auto;border:0;background:transparent;color:var(--soft);font-size:12px;padding:2px 8px;min-height:28px;border-radius:999px;cursor:pointer}
+.del.arm{background:var(--deep);color:#fff}
+.b .del{margin-left:4px;min-height:24px;font-size:11px;color:inherit;opacity:.75}.b .del.arm{opacity:1}
 .th{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:8px;border-top:2px dashed var(--line)}
 .b{max-width:88%;align-self:flex-start;background:var(--bg);border:1.5px solid var(--line);border-radius:16px 16px 16px 5px;padding:6px 11px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .b.mine{align-self:flex-end;background:var(--me);color:var(--meink);border-color:transparent;border-radius:16px 16px 5px 16px}
@@ -198,7 +201,7 @@ who.addEventListener("click",()=>{if(who.dataset.armed){store("mao_me",null);cle
  who.dataset.armed=1;who.textContent="再点一下换人";setTimeout(()=>{delete who.dataset.armed;if(me)who.textContent=`我是 ${NAME[me]}`},3000)});
 function enter(){gate.hidden=true;main.hidden=who.hidden=false;who.textContent=`我是 ${NAME[me]}`;seenAt=+(store("mao_seen_"+me)||0);
  if(me==="b"&&!store("mao_hi"))$("hi").hidden=false;
- notes=[];lastId=0;load(true);clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)load(false)},4000)}
+ notes=[];lastId=0;load(true);clearInterval(poll);let tick=0;poll=setInterval(()=>{if(!document.hidden)load(++tick%8===0)},4000)}
 $("hiok").addEventListener("click",()=>{$("hi").hidden=true;store("mao_hi","1")});
 
 /* ---------- 读 ---------- */
@@ -229,8 +232,8 @@ function render(){
  list.innerHTML=cards.slice(0,shown).map(c=>{const ks=(kids[c.id]||[]).sort((a,b)=>a.id-b.id),hot=fresh(c)||ks.some(fresh),k=String(c.id);
   return `<article class="c by-${c.author==="b"?"b":"a"}${hot?" new":""}" data-id="${k}">
    ${c.body?`<div class="tx">${esc(c.body)}</div>`:""}${c.image_path||c.audio_path?`<div class="ph">${media(c)}</div>`:""}
-   <div class="meta"><span class="chip ${c.author==="b"?"b":""}">${esc(NAME[c.author]||"")}</span>${when(c.created_at)}${hot?`<span class="newtag">· 有新的</span>`:""}</div>
-   ${ks.length?`<div class="th">${ks.map(r=>`<div class="b${r.author===me?" mine":""}${fresh(r)?" fresh":""}">${media(r)}${r.body?`<span>${esc(r.body)}</span>`:""}<small>${esc(NAME[r.author]||"")} · ${hm(r.created_at)}</small></div>`).join("")}</div>`:""}
+   <div class="meta"><span class="chip ${c.author==="b"?"b":""}">${esc(NAME[c.author]||"")}</span>${when(c.created_at)}${hot?`<span class="newtag">· 有新的</span>`:""}${c.author===me?`<button type="button" class="del" data-del="${k}" data-kids="${ks.length}">删</button>`:""}</div>
+   ${ks.length?`<div class="th">${ks.map(r=>`<div class="b${r.author===me?" mine":""}${fresh(r)?" fresh":""}">${media(r)}${r.body?`<span>${esc(r.body)}</span>`:""}<small>${esc(NAME[r.author]||"")} · ${hm(r.created_at)}${r.author===me?`<button type="button" class="del" data-del="${r.id}" data-kids="0">删</button>`:""}</small></div>`).join("")}</div>`:""}
    <form class="rp"><label class="ib sm" title="发图">${IMG}<input type="file" accept="image/*" multiple hidden></label><button type="button" class="ib sm mic" data-k="${k}" title="回一段语音">${MIC}</button><input placeholder="回一句…" aria-label="回复这张卡"><button class="send" type="submit">回</button></form>
    <div class="pv">${pvHtml(k)}</div>
   </article>`}).join("")+(cards.length>shown?`<button type="button" class="more">再往前翻（还有 ${cards.length-shown} 张）</button>`:"")}
@@ -292,7 +295,11 @@ $("rcancel").addEventListener("click",()=>{if(rec&&rec.state!=="inactive"){rec._
 
 /* ---------- 点来点去 ---------- */
 let player=null,playing=null;
+async function delNote(id){st.textContent="删除中…";
+ try{await rest(`notes?id=eq.${id}`,{method:"DELETE"});notes=notes.filter(n=>n.id!==id&&n.re!==id);st.textContent="";keepRender()}catch(err){st.textContent="没删掉，网不好的话等等再试"}}
 document.addEventListener("click",e=>{
+ const dl=e.target.closest(".del");if(dl){if(!dl.classList.contains("arm")){dl.classList.add("arm");dl.textContent=+dl.dataset.kids?"再点一下，连下面的回复一起删":"再点一下删掉";setTimeout(()=>{if(dl.isConnected){dl.classList.remove("arm");dl.textContent="删"}},3000);return}
+  delNote(+dl.dataset.del);return}
  const x=e.target.closest(".pv button[data-i]");if(x){const k=x.dataset.k,l=pend[k]||[],p=l.splice(+x.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.u);if(!l.length)delete pend[k];showPv(k);return}
  const m=e.target.closest(".mic");if(m){startRec(m.dataset.k||"");return}
  if(e.target.closest(".more")){shown+=20;keepRender();return}
