@@ -72,6 +72,11 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 #main{flex:1;padding:14px 12px 90px;display:flex;flex-direction:column;gap:14px}
 .cm{background:var(--card);border:2px solid var(--pink);border-radius:20px;padding:10px;box-shadow:0 5px 0 var(--line)}
 .cm textarea{display:block;width:100%;border:0;background:transparent;resize:vertical;min-height:84px;font-size:16px;line-height:1.5;padding:4px 6px;outline:none}
+.mood-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px 4px 8px}
+.mood-bar .mlab{font-size:12px;color:var(--soft);margin-right:2px}
+.mchip{border:1.5px solid var(--line);background:var(--bg);color:var(--soft);border-radius:999px;padding:2px 10px;font-size:12px;min-height:28px;display:inline-flex;align-items:center;gap:3px}
+.mchip.on{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
+.mchip.clr{border-style:dashed}
 .tools{display:flex;align-items:center;gap:6px}
 .tools .sp{flex:1;font-size:12px;color:var(--soft)}
 .ib{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;color:var(--deep);cursor:pointer}
@@ -79,16 +84,39 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 .ib.sm{width:40px;height:40px;border-width:1.5px}.ib.sm svg{width:18px;height:18px}
 .drop{flex:none;border:0;border-radius:999px;min-height:44px;padding:0 24px;background:var(--pink);color:#fff;font-size:16px;box-shadow:0 4px 0 var(--deep)}
 .drop:active{transform:translateY(2px);box-shadow:0 2px 0 var(--deep)}
-.pv{display:flex;gap:8px;flex-wrap:wrap;padding:6px 4px}.pv:empty{display:none}
-.pv div{position:relative}.pv img{width:60px;height:60px;object-fit:cover;border-radius:10px;display:block}
-.pv button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:var(--deep);color:#fff;font-size:14px;line-height:1;padding:0}
+.pv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 4px}.pv:empty{display:none}
+.pv .pi{position:relative}.pv .pi img{width:60px;height:60px;object-fit:cover;border-radius:10px;display:block}
+.pv .px{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:var(--deep);color:#fff;font-size:14px;line-height:1;padding:0;display:grid;place-items:center}
+.pv .pvi{position:relative;flex:1 1 220px;max-width:100%;display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px dashed var(--pink);border-radius:14px;padding:6px 26px 6px 8px}
+.pv .pvi .pvlab{font-size:12px;color:var(--deep);font-weight:700;white-space:nowrap}
+.unread-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:16px;background:var(--card);border:2px solid var(--pink);box-shadow:0 4px 0 var(--line)}
+.unread-bar[hidden]{display:none}
+.unread-go{flex:1;display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--deep);font-size:14px;font-weight:700;text-align:left;padding:2px 0}
+.unread-dot{width:9px;height:9px;border-radius:50%;background:#ff4d7d;flex:none}
+.unread-all{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--soft);border-radius:999px;min-height:30px;padding:0 11px;font-size:12px;white-space:nowrap}
 #st{font-size:13px;color:var(--soft);text-align:center}#st:empty{display:none}
 #list,.act-col{display:flex;flex-direction:column;gap:16px}
 .act-col:empty,#more-wrap:empty,#arch-wrap:empty{display:none}
 #more-wrap{display:flex;justify-content:center}
-.c{background:var(--card);border-radius:18px;padding:12px 14px 10px;border:1.5px solid var(--line);border-left:5px solid var(--deep);box-shadow:0 5px 0 var(--line);contain:layout style}
+.c{background:var(--card);border-radius:18px;padding:12px 14px 10px;border:1.5px solid var(--line);border-left:5px solid var(--deep);box-shadow:0 5px 0 var(--line);contain:layout style;transition:box-shadow .22s ease}
 .c.by-b{border-left-color:#ffa8c6}
 .c.new{box-shadow:0 0 0 3px #ffb3cc,0 5px 0 var(--line)}
+.c.flash{box-shadow:0 0 0 4px #ff5d91,0 6px 0 var(--line)}
+.c.mood-yay{background:light-dark(#f2fbf5,#213029);border-color:light-dark(#bde4ca,#3a5f49)}
+.c.mood-sad{background:light-dark(#faf4fe,#2e2437);border-color:light-dark(#e3c9f2,#5b436d)}
+.c.mood-mad{background:light-dark(#fff4f2,#362326);border-color:light-dark(#f5c2ba,#6d3d42)}
+.c.mood-yum{background:light-dark(#fff8ee,#362c21);border-color:light-dark(#f2d2ad,#6c5034)}
+.c.mood-low{background:light-dark(#f3f7fc,#222a36);border-color:light-dark(#cad9ec,#43546c)}
+.c.mood-wow{background:light-dark(#fffbec,#342f1f);border-color:light-dark(#f0dca0,#6a5c2f)}
+.c-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.mood-stamp{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:var(--card);border:1.5px solid var(--pink);color:var(--deep);font-size:12px;font-weight:700;transform:rotate(-1.5deg)}
+.c.mood-yay .mood-stamp{border-color:#4b9e6d;color:#397f56}
+.c.mood-sad .mood-stamp{border-color:#9b65c4;color:#824cae}
+.c.mood-mad .mood-stamp{border-color:#e06253;color:#c94d3f}
+.c.mood-yum .mood-stamp{border-color:#d0822f;color:#ab651c}
+.c.mood-low .mood-stamp{border-color:#6886b0;color:#4f6d96}
+.c.mood-wow .mood-stamp{border-color:#cc9820;color:#9f720d}
+.unread-tag{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:3px 10px;min-height:26px;background:var(--deep);color:#fff;font-size:12px;font-weight:700}
 .c .tx{white-space:pre-wrap;overflow-wrap:anywhere}
 .g{display:grid;gap:4px;margin-top:6px;width:min(100%,264px)}
 .g img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--paw)}
@@ -96,11 +124,12 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 .g.n2,.g.n4{grid-template-columns:repeat(2,1fr);width:min(100%,180px)}
 .g.n3,.g.n5,.g.n6,.g.n7,.g.n8,.g.n9{grid-template-columns:repeat(3,1fr)}
 .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:8px}
-.chip{border-radius:999px;padding:1px 9px;color:#fff;background:var(--deep)}.chip.b{background:#ff9fbf}
+.meta .chip{border-radius:999px;padding:1px 9px;color:#fff;background:var(--deep);border:0;font-size:12px;align-self:auto;max-width:none}.meta .chip.b{background:#ff9fbf;color:#fff}
 .newtag{color:var(--deep);font-weight:700}
-.acts{margin-left:auto;display:flex;gap:2px;align-items:center}.acts .del{margin-left:0}
-.act{border:0;background:transparent;color:var(--soft);font-size:12px;padding:2px 8px;min-height:28px;border-radius:999px;cursor:pointer}
+.acts{margin-left:auto;display:flex;gap:2px;align-items:center;flex-wrap:wrap}.acts .del{margin-left:0}
+.act{border:0;background:transparent;color:var(--soft);font-size:12px;padding:2px 7px;min-height:28px;border-radius:999px;cursor:pointer}
 .act:hover{background:var(--bg)}
+.mood-pick{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;padding-top:7px;border-top:1.5px dashed var(--line);font-size:12px;color:var(--soft)}
 .tagpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--soft)}
 .tagpick button{border:1.5px solid var(--line);background:var(--bg);color:var(--deep);border-radius:999px;min-height:34px;padding:0 12px;font-size:13px}
 .tagpick button.on{background:var(--pink);border-color:var(--pink);color:#fff}
@@ -126,31 +155,49 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 .b.mine{align-self:flex-end;background:var(--me);color:var(--meink);border-color:transparent;border-radius:16px 16px 5px 16px}
 .b.fresh{box-shadow:0 0 0 2px #ffb3cc}
 .b .g{margin-top:0;width:min(100%,200px)}.b .g.n2,.b .g.n4{width:min(100%,150px)}.b .g.n1{width:auto}.b .g.n1 img{max-width:min(150px,45vw);max-height:150px}
-.b .g+.vo,.b .g+span,.b .vo+span{margin-top:4px}
-.b small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.b .g+.vo-wrap,.b .g+span,.b .vo-wrap+span{margin-top:4px}
+.b small{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;opacity:.75;margin-top:3px;white-space:normal}
+.rbtn{border:1px dashed currentColor;background:transparent;color:inherit;border-radius:999px;padding:0 6px;min-height:20px;font-size:11px;opacity:.75;margin-left:2px}
+.rbtn:hover{opacity:1}
+.reacts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px;white-space:normal}
+.rb{display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:1px 8px;min-height:24px;font-size:12px;font-weight:600}
+.rb.on{background:light-dark(#ffe0ec,#6b2d49);border-color:var(--pink);color:var(--deep);transform:rotate(-1.5deg)}
+.rb em{font-style:normal;font-size:11px;opacity:.8}
+.rpop{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;padding:5px 7px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);white-space:normal}
+.rpop button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:600}
+.rpop button.on{background:var(--pink);border-color:var(--pink);color:#fff}
 .rp{display:flex;gap:6px;margin-top:10px;align-items:center}
 .rp input:not([type=file]){flex:1;font-size:16px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;background:var(--bg)}
 .rp .send{flex:none;border:1.5px solid var(--pink);background:transparent;color:var(--deep);border-radius:999px;min-height:40px;padding:0 14px}
-.vo{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:0;min-height:30px;color:inherit}
-.vo i{width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
-.vo b{display:flex;align-items:center;gap:3px;height:20px}
-.vo b s{display:block;width:3px;border-radius:2px;background:currentColor;opacity:.55}
-.vo.on b s{animation:wave .8s ease-in-out infinite alternate}
+.vo-wrap{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:14px;background:light-dark(#fff7fa,#322029);border:1.5px solid var(--line);max-width:min(100%,320px);white-space:normal}
+.b .vo-wrap{margin-top:2px;max-width:100%;background:light-dark(#fffdfd,#4b3240)}
+.b.mine .vo-wrap{background:light-dark(#ffe6ef,#662b46);border-color:light-dark(#f6b8cf,#8b4464)}
+.vo-play{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:12px;padding:0}
+.vo-mid{flex:1;min-width:84px;display:flex;flex-direction:column;gap:4px}
+.vo-wave{display:flex;align-items:center;gap:2.5px;height:14px}
+.vo-wave s{display:block;width:3px;border-radius:2px;background:var(--deep);opacity:.45}
+.vo-wrap.on .vo-wave s,.pvi.on .vo-wave s{opacity:.95;animation:wave .75s ease-in-out infinite alternate}
 @keyframes wave{to{transform:scaleY(.35)}}
-.vo em{font-style:normal;font-size:13px}
+.vo-bar{position:relative;height:6px;border-radius:999px;background:var(--line);cursor:pointer;overflow:hidden}
+.vo-bar>i{display:block;height:100%;width:0;background:var(--pink);border-radius:999px;pointer-events:none}
+.vo-time{flex:none;font-size:11.5px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.b.mine .vo-time{color:inherit;opacity:.85}
+.vo-spd{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--deep);border-radius:999px;min-height:24px;padding:0 7px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.vo-spd.fast{background:var(--pink);border-color:var(--pink);color:#fff}
 .more{align-self:center;border:1.5px solid var(--line);background:var(--card);color:var(--soft);border-radius:999px;min-height:40px;padding:0 18px}
 .empty{text-align:center;color:var(--soft);padding:30px 10px}
-#recb{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--pink);border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 6px 18px rgba(217,87,138,.25);color:var(--deep);font-size:14px;white-space:nowrap}
+#recb{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--pink);border-radius:999px;padding:6px 8px 6px 12px;box-shadow:0 6px 18px rgba(217,87,138,.25);color:var(--deep);font-size:13.5px;white-space:nowrap;max-width:calc(100vw - 16px)}
 #recb[hidden]{display:none}
-#recb .dot{width:11px;height:11px;border-radius:50%;background:#ff4d7d;animation:blink 1s infinite}
+#recb .dot{width:10px;height:10px;border-radius:50%;background:#ff4d7d;animation:blink 1s infinite;flex:none}
 @keyframes blink{50%{opacity:.25}}
-#recb button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:38px;padding:0 12px;color:var(--deep)}
+#recb button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:36px;padding:0 10px;color:var(--deep);font-size:13px}
 #recb button.ok{background:var(--pink);border-color:var(--pink);color:#fff}
 </style>
 <main id="main" hidden>
  <div class="cm"><form id="f">
   <textarea id="txt" placeholder="碎一下……一张卡写一件事，想到就丢" aria-label="新的碎碎念"></textarea>
   <div class="pv" id="pv0"></div>
+  <div class="mood-bar" id="compMood" role="group" aria-label="贴一枚情绪印章"></div>
   <div class="tools">
    <label class="ib" title="发图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="fi" accept="image/*" multiple hidden></label>
    <button type="button" class="ib mic" data-k="" title="录一段语音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -158,10 +205,14 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
    <button class="drop" type="submit">丢</button>
   </div>
  </form></div>
+ <div class="unread-bar" id="unreadBar" hidden>
+  <button type="button" class="unread-go" id="unreadGo"><i class="unread-dot" aria-hidden="true"></i><span id="unreadTxt"></span></button>
+  <button type="button" class="unread-all" id="unreadAll">全部已读</button>
+ </div>
  <div id="st" role="status"></div>
  <div id="list"></div>
 </main>
-<div id="recb" hidden><i class="dot"></i><span id="rect">录音中 0″</span><button type="button" id="rcancel">不要了</button><button type="button" class="ok" id="rsend">发出去</button></div>
+<div id="recb" hidden><i class="dot"></i><span id="rect">0:00</span><button type="button" id="rcancel">不要了</button><button type="button" id="rprev">先试听</button><button type="button" class="ok" id="rsend">直接发</button></div>
 </div>
 
 <style>
@@ -203,21 +254,53 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 {
 const U="https://kevbkjklftmdbgkvxzmh.supabase.co",K="sb_publishable_rFe7k_swVaENVjzAzcRW_A_dAtuLIM8";
 const NAME={a:"zozo",b:"猫猫"};
+const MOODS=[
+ {k:"yay",ico:"🐱",label:"开心猫"},
+ {k:"sad",ico:"😿",label:"委屈喵"},
+ {k:"mad",ico:"🔥",label:"气死了"},
+ {k:"yum",ico:"🍰",label:"馋了"},
+ {k:"low",ico:"🔋",label:"没电了"},
+ {k:"wow",ico:"✨",label:"好东西"}
+];
+const REACTS=["🐾 拍拍","😂 笑死","💗 贴贴","😮 哇","🔥 冲"];
+const SPEEDS=[1,1.5,2];
 const $=id=>document.getElementById(id);
 const gate=$("gate"),main=$("main"),list=$("list"),who=$("who"),st=$("st"),f=$("f"),txt=$("txt"),fi=$("fi"),pv0=$("pv0"),lb=$("lb"),lbi=lb.querySelector("img");
+const compMoodEl=$("compMood"),unreadBar=$("unreadBar"),unreadTxt=$("unreadTxt");
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
+const fmtSec=s=>{const n=Math.max(0,Math.round(+s||0));return `${Math.floor(n/60)}:${pad(n%60)}`};
+const metaOf=n=>n&&typeof n.meta==="object"&&!Array.isArray(n.meta)?n.meta:{};
+const moodOf=k=>MOODS.find(m=>m.k===k)||null;
 const IMG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>`;
 const MIC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
-let room=store("mao_room"),me=store("mao_me"),notes=[],lastId=0,shown=20,poll=null,busy=false,unseen=0,seenAt=0;
+let room=store("mao_room"),me=store("mao_me"),notes=[],lastId=0,shown=20,poll=null,busy=false,unseen=0;
+let baseSeen=0,localRead={},unreadCursor=0,flashId=null;
 let lastDataSig="",lastArchSig="",composing=false,scrolling=false,scrollT=null,pendingRender=false;
-const pend={};
+let compMoodVal="",moodPicking=null,reactPicking=null;
+let playRate=SPEEDS.includes(Number(store("mao_vspd")))?Number(store("mao_vspd")):1;
+const pend={},vpend={},metaQueue={};
+
+function renderCompMood(){
+ compMoodEl.innerHTML=`<span class="mlab">印章：</span>`+MOODS.map(m=>`<button type="button" class="mchip${compMoodVal===m.k?" on":""}" data-cmood="${m.k}">${m.ico} ${m.label}</button>`).join("");
+}
+renderCompMood();
 
 async function rest(path,opt={}){const r=await fetch(U+"/rest/v1/"+path,{...opt,headers:{apikey:K,"x-room":room||"",...(opt.headers||{})}});
  if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,120));const t=await r.text();return t?JSON.parse(t):null}
 const okPath=p=>typeof p==="string"&&/^[\w-]+\/[\w.-]+$/.test(p);
 const pub=p=>U+"/storage/v1/object/public/media/"+p.split("/").map(encodeURIComponent).join("/");
+
+function loadLocalRead(){try{const raw=store("mao_read_"+me);localRead=raw?JSON.parse(raw)||{}:{}}catch(e){localRead={}}}
+function saveLocalRead(){try{store("mao_read_"+me,JSON.stringify(localRead))}catch(e){}}
+function initBaseSeen(){
+ const b=store("mao_base_"+me);
+ if(b!==null&&b!==""){baseSeen=+b||0;return true}
+ const old=store("mao_seen_"+me);
+ if(old!==null&&old!==""){baseSeen=+old||0;store("mao_base_"+me,String(baseSeen));return true}
+ baseSeen=-1;return false;
+}
 
 /* ---------- 进门 ---------- */
 function showGate(msg){gate.hidden=false;main.hidden=who.hidden=true;$("gerr").textContent=msg||"";$("code").value=room||""}
@@ -227,40 +310,156 @@ gate.addEventListener("click",async e=>{const b=e.target.closest("button[data-me
   if(ok!==true){$("gerr").textContent="暗号不对哦";return}}catch(err){$("gerr").textContent="连不上，网不好或者被拦住了，过会儿再试";return}
  me=b.dataset.me;store("mao_room",room);store("mao_me",me);enter()});
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
-who.addEventListener("click",()=>{if(who.dataset.armed){store("mao_me",null);clearInterval(poll);notes=[];lastId=0;lastDataSig="";lastArchSig="";list.innerHTML="";delete who.dataset.armed;showGate();return}
+who.addEventListener("click",()=>{if(who.dataset.armed){store("mao_me",null);clearInterval(poll);notes=[];lastId=0;lastDataSig="";lastArchSig="";list.innerHTML="";unreadBar.hidden=true;delete who.dataset.armed;showGate();return}
  who.dataset.armed=1;who.textContent="再点一下换人";setTimeout(()=>{delete who.dataset.armed;if(me)who.textContent=`我是 ${NAME[me]}`},3000)});
-function enter(){gate.hidden=true;main.hidden=who.hidden=false;who.textContent=`我是 ${NAME[me]}`;seenAt=+(store("mao_seen_"+me)||0);
+function enter(){gate.hidden=true;main.hidden=who.hidden=false;who.textContent=`我是 ${NAME[me]}`;
+ loadLocalRead();initBaseSeen();unreadCursor=0;
  if(me==="b"&&!store("mao_hi"))$("hi").hidden=false;
  notes=[];lastId=0;lastDataSig="";lastArchSig="";list.innerHTML="";load(true);clearInterval(poll);let tick=0;poll=setInterval(()=>{if(!document.hidden)load(++tick%8===0)},4000)}
 $("hiok").addEventListener("click",()=>{$("hi").hidden=true;store("mao_hi","1")});
 
 /* ---------- 读 ---------- */
-const rowSig=n=>`${n.id}|${n.author||""}|${n.re||""}|${n.body||""}|${n.image_path||""}|${Array.isArray(n.images)?n.images.join(","):""}|${n.audio_path||""}|${n.audio_secs||""}|${n.tag||""}|${n.archived_at||""}`;
+const metaSig=n=>JSON.stringify(metaOf(n));
+const rowSig=n=>`${n.id}|${n.author||""}|${n.re||""}|${n.body||""}|${n.image_path||""}|${Array.isArray(n.images)?n.images.join(","):""}|${n.audio_path||""}|${n.audio_secs||""}|${n.tag||""}|${n.archived_at||""}|${metaSig(n)}`;
 const notesSig=arr=>arr.length+"#"+arr.map(rowSig).join("\n");
 async function load(full){if(busy)return;busy=true;
  try{const rows=full?await rest("notes?select=*&order=id.asc&limit=2000"):await rest(`notes?select=*&id=gt.${lastId}&order=id.asc`);
   const known=new Set(notes.map(n=>n.id)),add=rows.filter(r=>!known.has(r.id));
   const next=full?rows:notes.concat(add);
+  if(rows.length)lastId=Math.max(lastId,...rows.map(r=>r.id));
+  if(baseSeen<0){
+   let maxSrv=0;
+   next.forEach(n=>{const v=Number(metaOf(n).read?.[me]||0);if(v>maxSrv)maxSrv=v});
+   baseSeen=maxSrv||lastId;
+   store("mao_base_"+me,String(baseSeen));
+  }
   const sig=notesSig(next);
   const changed=sig!==lastDataSig;
   if(changed){notes=next;lastDataSig=sig}
-  if(rows.length)lastId=Math.max(lastId,...rows.map(r=>r.id));
   if(!full&&document.hidden){unseen+=add.filter(r=>r.author!==me).length;document.title=unseen?`(${unseen}) 猫の話`:"猫の話"}
   if(changed||!list.childElementCount)scheduleRender(false);
-  if(!document.hidden)store("mao_seen_"+me,String(lastId));
   if(st.dataset.net){st.textContent="";delete st.dataset.net}}
  catch(err){st.textContent="网有点慢，还在试…";st.dataset.net=1}
  busy=false}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){unseen=0;document.title="猫の話";if(me&&room)load(false)}});
 
+/* ---------- 并发安全更新 meta ---------- */
+function patchMeta(id,mutator){
+ const idx=notes.findIndex(x=>x.id===id);
+ if(idx<0)return Promise.resolve();
+ const prev=metaOf(notes[idx]);
+ const opt=mutator(JSON.parse(JSON.stringify(prev)));
+ notes[idx]={...notes[idx],meta:opt};
+ lastDataSig=notesSig(notes);
+ keepRender();
+ const run=async()=>{
+  try{
+   const latest=await rest(`notes?select=id,meta&id=eq.${id}`);
+   const cur=Array.isArray(latest)&&latest[0]?metaOf(latest[0]):prev;
+   const merged=mutator(JSON.parse(JSON.stringify(cur)));
+   const out=await rest(`notes?id=eq.${id}`,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({meta:merged})});
+   const row=Array.isArray(out)?out[0]:null;
+   if(row){const i=notes.findIndex(x=>x.id===row.id);if(i>=0)notes[i]=row;lastDataSig=notesSig(notes);scheduleRender(false)}
+  }catch(err){
+   const i=notes.findIndex(x=>x.id===id);
+   if(i>=0){notes[i]={...notes[i],meta:prev};lastDataSig=notesSig(notes);keepRender()}
+   st.textContent="没存上，网不好的话等等再试";
+  }
+ };
+ const chain=(metaQueue[id]||Promise.resolve()).then(run,run);
+ metaQueue[id]=chain;
+ return chain;
+}
+
+/* ---------- 未读水位与分卡已读 ---------- */
+function readWater(c){
+ const rm=metaOf(c).read;
+ const srv=rm&&typeof rm==="object"?Number(rm[me]||0):0;
+ const loc=Number(localRead[c.id]||0);
+ return Math.max(baseSeen>0?baseSeen:0,srv,loc);
+}
+function unreadInfo(c,ks){
+ const w=readWater(c);
+ const cardNew=c.author!==me&&c.id>w;
+ const replyCnt=ks.filter(r=>r.author!==me&&r.id>w).length;
+ return {w,cardNew,replyCnt,total:(cardNew?1:0)+replyCnt};
+}
+function markCardRead(cardId){
+ const c=notes.find(n=>n.id===cardId&&!n.re);if(!c)return Promise.resolve();
+ const maxId=Math.max(c.id,...notes.filter(n=>n.re===c.id).map(n=>n.id));
+ localRead[cardId]=Math.max(Number(localRead[cardId]||0),maxId);
+ saveLocalRead();
+ return patchMeta(cardId,m=>({...m,read:{...(m.read&&typeof m.read==="object"?m.read:{}),[me]:Math.max(Number(m.read?.[me]||0),maxId)}}));
+}
+
+/* ---------- 语音播放（进度条 + 倍速） ---------- */
+const audioEl=new Audio();
+let playingSrc=null,playingDur=0;
+function spdLabel(r){return (r===1?"1":String(r))+"×"}
+function voiceBoxHtml(src,secs,extraCls,delKey){
+ const s=Math.max(1,Math.round(+secs||1)),on=playingSrc===src&&!audioEl.paused;
+ const bars=Array.from({length:Math.min(12,5+Math.ceil(s/4))},(_,i)=>`<s style="height:${5+((i*7+s)%4)*3}px;animation-delay:${i*.07}s"></s>`).join("");
+ return `<div class="${extraCls}${on?" on":""}" data-vsrc="${esc(src)}" data-vdur="${s}">
+  <button type="button" class="vo-play" data-vplay="${esc(src)}" data-vdur="${s}" aria-label="${on?"暂停":"播放"}">${on?"❚❚":"▶"}</button>
+  ${extraCls==="pvi"?`<span class="pvlab">试听</span>`:""}
+  <div class="vo-mid"><div class="vo-wave" aria-hidden="true">${bars}</div><div class="vo-bar" data-vseek="${esc(src)}" data-vdur="${s}"><i style="width:0%"></i></div></div>
+  <span class="vo-time">${fmtSec(s)}</span>
+  <button type="button" class="vo-spd${playRate>1?" fast":""}" data-vspd="1" title="切换播放倍速">${spdLabel(playRate)}</button>
+  ${delKey!==undefined?`<button type="button" class="px" data-vdel="${esc(delKey)}" aria-label="删掉这段语音">×</button>`:""}
+ </div>`;
+}
+function syncAudioUI(){
+ const paused=audioEl.paused;
+ document.querySelectorAll("[data-vsrc]").forEach(el=>{
+  const src=el.dataset.vsrc,on=!!playingSrc&&src===playingSrc&&!paused;
+  el.classList.toggle("on",on);
+  const btn=el.querySelector(".vo-play");if(btn){btn.textContent=on?"❚❚":"▶";btn.setAttribute("aria-label",on?"暂停":"播放")}
+  const bar=el.querySelector(".vo-bar>i"),tm=el.querySelector(".vo-time"),dur=Number(el.dataset.vdur)||0;
+  const total=(src===playingSrc&&isFinite(audioEl.duration)&&audioEl.duration>0)?audioEl.duration:(dur||playingDur||1);
+  if(src===playingSrc&&(!paused||audioEl.currentTime>0)){
+   const cur=audioEl.currentTime||0;
+   if(bar)bar.style.width=Math.min(100,(cur/total)*100).toFixed(1)+"%";
+   if(tm)tm.textContent=`${fmtSec(cur)} / ${fmtSec(total)}`;
+  }else{
+   if(bar)bar.style.width="0%";
+   if(tm)tm.textContent=fmtSec(dur);
+  }
+ });
+ document.querySelectorAll(".vo-spd").forEach(b=>{b.textContent=spdLabel(playRate);b.classList.toggle("fast",playRate>1)});
+}
+function stopAudio(){try{audioEl.pause()}catch(e){}playingSrc=null;playingDur=0;syncAudioUI()}
+function playVoice(src,dur,seekRatio){
+ if(playingSrc===src&&seekRatio===undefined){
+  if(!audioEl.paused){audioEl.pause();return}
+  audioEl.playbackRate=playRate;audioEl.play().catch(()=>{stopAudio();st.textContent="这条语音放不出来，可能是这台手机不认这个格式"});return;
+ }
+ const same=playingSrc===src;
+ playingSrc=src;playingDur=Number(dur)||0;
+ if(!same){audioEl.src=src}
+ audioEl.playbackRate=playRate;
+ const applySeek=()=>{if(seekRatio!==undefined){const t=(isFinite(audioEl.duration)&&audioEl.duration>0)?audioEl.duration:(playingDur||0);if(t>0)try{audioEl.currentTime=Math.max(0,Math.min(t,t*seekRatio))}catch(e){}}};
+ if(same&&audioEl.readyState>=1)applySeek();
+ else if(seekRatio!==undefined)audioEl.addEventListener("loadedmetadata",applySeek,{once:true});
+ audioEl.play().then(()=>{audioEl.playbackRate=playRate;syncAudioUI()}).catch(()=>{stopAudio();st.textContent="这条语音放不出来，可能是这台手机不认这个格式"});
+ syncAudioUI();
+}
+audioEl.addEventListener("timeupdate",syncAudioUI);
+audioEl.addEventListener("loadedmetadata",syncAudioUI);
+audioEl.addEventListener("pause",syncAudioUI);
+audioEl.addEventListener("ended",()=>{playingSrc=null;syncAudioUI()});
+
 /* ---------- 画卡片（卡片级复用，滑动/输入不重建列表） ---------- */
 const when=s=>{const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const hm=s=>{const d=new Date(s);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
-let player=null,playingSrc=null;
-function voice(n){const s=Math.max(1,n.audio_secs||1),src=pub(n.audio_path),on=playingSrc===src;return `<button type="button" class="vo${on?" on":""}" data-a="${esc(src)}"><i>${on?"❚❚":"▶"}</i><b>${Array.from({length:Math.min(14,4+Math.ceil(s/3))},(_,i)=>`<s style="height:${6+((i*7+s)%5)*3}px;animation-delay:${i*.07}s"></s>`).join("")}</b><em>${s}″</em></button>`}
+const voice=n=>voiceBoxHtml(pub(n.audio_path),n.audio_secs||1,"vo-wrap");
 const imgsOf=n=>(Array.isArray(n.images)?n.images:[]).concat(n.image_path?[n.image_path]:[]).filter(okPath).slice(0,9);
 const media=n=>{const l=imgsOf(n);return (l.length?`<div class="g n${l.length}">${l.map(p=>`<img src="${esc(pub(p))}" loading="lazy" decoding="async" alt="${esc(NAME[n.author]||"")}发的图">`).join("")}</div>`:"")+(okPath(n.audio_path)?voice(n):"")};
-const pvHtml=k=>(pend[k]||[]).map((p,i)=>`<div><img src="${p.u}" alt="要发的图"><button type="button" data-k="${esc(k)}" data-i="${i}" aria-label="去掉这张">×</button></div>`).join("");
+function pvHtml(k){
+ const imgs=(pend[k]||[]).map((p,i)=>`<div class="pi"><img src="${p.u}" alt="要发的图"><button type="button" class="px" data-k="${esc(k)}" data-i="${i}" aria-label="去掉这张">×</button></div>`).join("");
+ const vp=vpend[k];
+ const v=vp?voiceBoxHtml(vp.u,vp.secs,"pvi",k):"";
+ return imgs+v;
+}
 const TAGS=["生活感悟","生活真理","想做的事","关于我们","闲来无事","乱七八糟"];
 const AUTO=14*864e5,NEVER="1970-01-01T00:00:00Z";
 let picking=null,naming=null,renaming=null;const opened=new Set();
@@ -270,24 +469,55 @@ function applyTag(id,tag,inA){const c=notes.find(n=>n.id===id);picking=null;nami
 function makeTag(k){const i=list.querySelector(`[data-ntk="${k}"]`),v=i?i.value.trim().slice(0,12):"";if(!v){if(i)i.focus();return}applyTag(+k,v,!!i.closest(".inarch"))}
 async function renameTag(old){const i=[...list.querySelectorAll("[data-rnt]")].find(x=>x.dataset.rnt===old),v=i?i.value.trim().slice(0,12):"";renaming=null;if(!v||v===old){keepRender();return}
  st.textContent="改名中…";try{await rest(`notes?tag=eq.${encodeURIComponent(old)}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({tag:v})});notes.forEach(n=>{if(n.tag===old)n.tag=v});lastDataSig=notesSig(notes);st.textContent="";keepRender()}catch(err){st.textContent="没改成，网不好的话等等再试"}}
-const replyHtml=(r,fresh)=>`<div class="b${r.author===me?" mine":""}${fresh(r)?" fresh":""}">${media(r)}${r.body?`<span>${esc(r.body)}</span>`:""}<small>${esc(NAME[r.author]||"")} · ${hm(r.created_at)}${r.author===me?`<button type="button" class="del" data-del="${r.id}" data-kids="0">删</button>`:""}</small></div>`;
-function cardMainHtml(c,ks,fresh,inArch,tags){const hot=fresh(c)||ks.some(fresh),k=String(c.id);
- return `${c.body?`<div class="tx">${esc(c.body)}</div>`:""}${imgsOf(c).length||c.audio_path?`<div class="ph">${media(c)}</div>`:""}
-   <div class="meta"><span class="chip ${c.author==="b"?"b":""}">${esc(NAME[c.author]||"")}</span>${when(c.created_at)}${hot?`<span class="newtag">· 有新的</span>`:""}${inArch&&c.tag?`<span>· ${esc(c.tag)}</span>`:""}
-    <span class="acts">${inArch?`<button type="button" class="act" data-out="${k}">拿出来</button><button type="button" class="act" data-pick="${k}">改分类</button><button type="button" class="act" data-fold="${k}">收回去</button>`:`<button type="button" class="act" data-pick="${k}">收起</button>`}${c.author===me?`<button type="button" class="del" data-del="${k}" data-kids="${ks.length}">删</button>`:""}</span></div>
+
+function reactsOf(n){
+ const raw=metaOf(n).reacts;
+ const map={a:[],b:[]};
+ if(raw&&typeof raw==="object"&&!Array.isArray(raw)){
+  if(Array.isArray(raw.a))map.a=raw.a.map(String);
+  if(Array.isArray(raw.b))map.b=raw.b.map(String);
+ }
+ return map;
+}
+function reactsHtml(n){
+ const k=String(n.id),rm=reactsOf(n),mine=rm[me]||[],other=rm[me==="a"?"b":"a"]||[];
+ const order=[...REACTS];
+ [...mine,...other].forEach(v=>{if(!order.includes(v))order.push(v)});
+ const pills=order.filter(v=>mine.includes(v)||other.includes(v)).map(v=>{
+  const hasMe=mine.includes(v),hasOther=other.includes(v),cnt=(hasMe?1:0)+(hasOther?1:0);
+  const whoTxt=[hasMe?NAME[me]:null,hasOther?NAME[me==="a"?"b":"a"]:null].filter(Boolean).join("、");
+  return `<button type="button" class="rb${hasMe?" on":""}" data-react="${k}" data-rv="${esc(v)}" title="${esc(whoTxt)}">${esc(v)}${cnt>1?`<em>${cnt}</em>`:""}</button>`;
+ }).join("");
+ const pop=reactPicking===k?`<div class="rpop">${REACTS.map(v=>`<button type="button" class="${mine.includes(v)?"on":""}" data-react="${k}" data-rv="${esc(v)}">${esc(v)}</button>`).join("")}</div>`:"";
+ return (pills?`<div class="reacts">${pills}</div>`:"")+pop;
+}
+const replyHtml=(r,w)=>{const isFresh=r.author!==me&&r.id>w;
+ return `<div class="b${r.author===me?" mine":""}${isFresh?" fresh":""}">${media(r)}${r.body?`<span>${esc(r.body)}</span>`:""}<small>${esc(NAME[r.author]||"")} · ${hm(r.created_at)}<button type="button" class="rbtn" data-rpick="${r.id}" title="盖个反应章">${reactPicking===String(r.id)?"收起":"＋贴"}</button>${r.author===me?`<button type="button" class="del" data-del="${r.id}" data-kids="0">删</button>`:""}</small>${reactsHtml(r)}</div>`};
+
+function cardMainHtml(c,ks,u,inArch,tags){
+ const k=String(c.id),mo=moodOf(metaOf(c).mood);
+ const showUnread=!inArch&&u.total>0;
+ const uLabel=u.replyCnt>0?(u.cardNew?`新动静 ${u.total} · ✓`:`新回 ${u.replyCnt} · ✓`):"新卡 · ✓";
+ const topBar=(mo||showUnread)?`<div class="c-top">${mo?`<button type="button" class="mood-stamp" data-moodpick="${k}" title="点一下换或撕掉印章">${mo.ico} ${mo.label}</button>`:""}${showUnread?`<button type="button" class="unread-tag" data-markread="${k}" title="点一下标已读">${uLabel}</button>`:""}</div>`:"";
+ return `${topBar}${c.body?`<div class="tx">${esc(c.body)}</div>`:""}${imgsOf(c).length||c.audio_path?`<div class="ph">${media(c)}</div>`:""}${reactsHtml(c)}
+   <div class="meta"><span class="chip ${c.author==="b"?"b":""}">${esc(NAME[c.author]||"")}</span>${when(c.created_at)}${inArch&&c.tag?`<span>· ${esc(c.tag)}</span>`:""}
+    <span class="acts"><button type="button" class="act" data-rpick="${k}">${reactPicking===k?"收起":"贴章"}</button><button type="button" class="act" data-moodpick="${k}">${mo?"改印章":"印章"}</button>${inArch?`<button type="button" class="act" data-out="${k}">拿出来</button><button type="button" class="act" data-pick="${k}">改分类</button><button type="button" class="act" data-fold="${k}">收回去</button>`:`<button type="button" class="act" data-pick="${k}">收起</button>`}${c.author===me?`<button type="button" class="del" data-del="${k}" data-kids="${ks.length}">删</button>`:""}</span></div>
+   ${moodPicking===k?`<div class="mood-pick"><span>贴一枚：</span>${MOODS.map(o=>`<button type="button" class="mchip${metaOf(c).mood===o.k?" on":""}" data-setmood="${k}" data-mv="${o.k}">${o.ico} ${o.label}</button>`).join("")}${mo?`<button type="button" class="mchip clr" data-setmood="${k}" data-mv="">撕掉</button>`:""}<button type="button" class="mchip clr" data-moodpick="${k}">收起</button></div>`:""}
    ${picking===k?`<div class="tagpick">${inArch?"改成":"收进"}：${tags.map(t=>`<button type="button" data-tag="${esc(t)}" data-k="${k}"${tagOf(c)===t&&inArch?' class="on"':""}>${esc(t)}</button>`).join("")}${naming===k?`<span class="nt"><input data-ntk="${k}" maxlength="12" placeholder="新分类叫什么" aria-label="新分类名"><button type="button" data-mk="${k}">好</button></span>`:`<button type="button" class="plus" data-newtag="${k}">＋ 自己起名</button>`}<button type="button" class="cancel" data-pick="${k}">算了</button></div>`:""}
-   ${ks.length?`<div class="th">${ks.map(r=>replyHtml(r,fresh)).join("")}</div>`:""}`}
-const cardBaseSig=(c,hot,inArch,tags)=>{const k=String(c.id),pk=picking===k?1:0,nm=naming===k?1:0;return `${rowSig(c)}|${hot?1:0}|${inArch?1:0}|${pk}|${nm}|${pk?tags.join(","):""}|${me}`};
-const replySig=(r,fresh)=>`${rowSig(r)}|${fresh(r)?1:0}`;
-function createCardEl(c,ks,fresh,inArch,tags){const k=String(c.id),el=document.createElement("article");
+   ${ks.length?`<div class="th">${ks.map(r=>replyHtml(r,u.w)).join("")}</div>`:""}`}
+
+const cardBaseSig=(c,u,inArch,tags)=>{const k=String(c.id),pk=picking===k?1:0,nm=naming===k?1:0,mp=moodPicking===k?1:0,rp=reactPicking===k?1:0;return `${rowSig(c)}|${u.cardNew?1:0}|${u.replyCnt}|${inArch?1:0}|${pk}|${nm}|${mp}|${rp}|${pk?tags.join(","):""}|${me}`};
+const replySig=(r,w)=>`${rowSig(r)}|${r.author!==me&&r.id>w?1:0}|${reactPicking===String(r.id)?1:0}`;
+function createCardEl(c,ks,u,inArch,tags){const k=String(c.id),el=document.createElement("article");
  el.dataset.id=k;
  el.innerHTML=`<div class="c-main"></div><form class="rp"><label class="ib sm" title="发图">${IMG}<input type="file" accept="image/*" multiple hidden></label><button type="button" class="ib sm mic" data-k="${k}" title="回一段语音">${MIC}</button><input placeholder="回一句…" aria-label="回复这张卡"><button class="send" type="submit">回</button></form><div class="pv">${pvHtml(k)}</div>`;
- patchCardEl(el,c,ks,fresh,inArch,tags);
+ patchCardEl(el,c,ks,u,inArch,tags);
  return el}
-function patchCardEl(el,c,ks,fresh,inArch,tags){const hot=fresh(c)||ks.some(fresh);
- const cls=`c by-${c.author==="b"?"b":"a"}${hot?" new":""}${inArch?" inarch":""}`;
+function patchCardEl(el,c,ks,u,inArch,tags){
+ const k=String(c.id),mo=moodOf(metaOf(c).mood),hot=!inArch&&u.total>0;
+ const cls=`c by-${c.author==="b"?"b":"a"}${mo?" mood-"+mo.k:""}${hot?" new":""}${flashId===k?" flash":""}${inArch?" inarch":""}`;
  if(el.className!==cls)el.className=cls;
- const bsig=cardBaseSig(c,hot,inArch,tags),ksigs=ks.map(r=>replySig(r,fresh)),msig=bsig+"#"+ksigs.join(";");
+ const bsig=cardBaseSig(c,u,inArch,tags),ksigs=ks.map(r=>replySig(r,u.w)),msig=bsig+"#"+ksigs.join(";");
  if(el.dataset.msig===msig)return;
  const mainEl=el.firstElementChild;
  const prevKsigs=el._ksigs||[];
@@ -295,30 +525,42 @@ function patchCardEl(el,c,ks,fresh,inArch,tags){const hot=fresh(c)||ks.some(fres
  if(canAppend){
   let th=mainEl.querySelector(".th");
   if(!th){th=document.createElement("div");th.className="th";mainEl.appendChild(th)}
-  th.insertAdjacentHTML("beforeend",ks.slice(prevKsigs.length).map(r=>replyHtml(r,fresh)).join(""));
+  th.insertAdjacentHTML("beforeend",ks.slice(prevKsigs.length).map(r=>replyHtml(r,u.w)).join(""));
   const del=mainEl.querySelector(".meta .del");if(del)del.dataset.kids=String(ks.length);
  }else{
   const a=document.activeElement,nt=mainEl.querySelector(".nt input"),keepNt=nt&&a===nt,ntVal=nt?nt.value:"",ntSel=keepNt?[nt.selectionStart,nt.selectionEnd]:null;
-  mainEl.innerHTML=cardMainHtml(c,ks,fresh,inArch,tags);
+  mainEl.innerHTML=cardMainHtml(c,ks,u,inArch,tags);
   if(nt){const n2=mainEl.querySelector(".nt input");if(n2){n2.value=ntVal;if(keepNt){n2.focus({preventScroll:true});try{n2.setSelectionRange(ntSel[0],ntSel[1])}catch(e){}}}}
  }
- el.dataset.bsig=bsig;el.dataset.msig=msig;el._ksigs=ksigs}
+ el.dataset.bsig=bsig;el.dataset.msig=msig;el._ksigs=ksigs;
+ syncAudioUI();
+}
 function ensureShell(){let actEl=$("act-col"),moreEl=$("more-wrap"),archEl=$("arch-wrap");
  if(!actEl||!moreEl||!archEl){list.innerHTML=`<div id="act-col" class="act-col"></div><div id="more-wrap"></div><div id="arch-wrap"></div>`;actEl=$("act-col");moreEl=$("more-wrap");archEl=$("arch-wrap")}
  return {actEl,moreEl,archEl}}
-function syncAudioUI(){list.querySelectorAll(".vo").forEach(v=>{const on=!!playingSrc&&v.dataset.a===playingSrc;v.classList.toggle("on",on);const ic=v.querySelector("i");if(ic)ic.textContent=on?"❚❚":"▶"})}
+
+let latestUnreadCards=[];
 function render(){
  const all=notes.filter(n=>!n.re);
- if(!all.length){lastArchSig="";list.innerHTML=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>还空着喵，丢第一张卡吧</p></div>`;return}
+ if(!all.length){lastArchSig="";unreadBar.hidden=true;latestUnreadCards=[];list.innerHTML=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>还空着喵，丢第一张卡吧</p></div>`;return}
  const {actEl,moreEl,archEl}=ensureShell();
  const kids={},last={};notes.forEach(n=>{if(n.re)(kids[n.re]=kids[n.re]||[]).push(n);const cid=n.re||n.id,t=Date.parse(n.created_at);if(!(last[cid]>=t))last[cid]=t});
  Object.values(kids).forEach(l=>l.sort((x,y)=>x.id-y.id));
  const isArch=c=>{const la=last[c.id];return c.archived_at?la<=Date.parse(c.archived_at):Date.now()-la>AUTO};
- const fresh=n=>n.author!==me&&n.id>seenAt;
  const tags=allTags();
  const act=all.filter(c=>!isArch(c)).sort((x,y)=>y.id-x.id),arch=all.filter(isArch).sort((x,y)=>(last[y.id]||0)-(last[x.id]||0));
- const vis=act.slice(0,shown);
 
+ const uMap=new Map();
+ const uCards=[];let uTotal=0;
+ act.forEach(c=>{const u=unreadInfo(c,kids[c.id]||[]);uMap.set(c.id,u);if(u.total>0){uCards.push({c,u});uTotal+=u.total}});
+ latestUnreadCards=uCards;
+ unreadBar.hidden=!uTotal;
+ if(uTotal){
+  const other=NAME[me==="a"?"b":"a"]||"对方";
+  unreadTxt.textContent=`${other} ${uTotal} 条新动静（${uCards.length} 张卡）· 跳过去`;
+ }
+
+ const vis=act.slice(0,shown);
  const existing=new Map();
  [...actEl.children].forEach(ch=>{if(ch.matches&&ch.matches("article.c"))existing.set(ch.dataset.id,ch)});
  if(!vis.length){
@@ -329,10 +571,10 @@ function render(){
   existing.forEach((el,id)=>{if(!want.has(id))el.remove()});
   let cursor=actEl.firstElementChild;
   vis.forEach(c=>{
-   const k=String(c.id),ks=kids[c.id]||[];
+   const k=String(c.id),ks=kids[c.id]||[],u=uMap.get(c.id);
    let el=existing.get(k);
-   if(el)patchCardEl(el,c,ks,fresh,false,tags);
-   else el=createCardEl(c,ks,fresh,false,tags);
+   if(el)patchCardEl(el,c,ks,u,false,tags);
+   else el=createCardEl(c,ks,u,false,tags);
    if(el!==cursor)actEl.insertBefore(el,cursor);
    else cursor=cursor.nextElementSibling;
   });
@@ -342,7 +584,7 @@ function render(){
  const moreHtml=rem>0?`<button type="button" class="more">再往前翻（还有 ${rem} 张）</button>`:"";
  if(moreEl.dataset.sig!==moreHtml){moreEl.innerHTML=moreHtml;moreEl.dataset.sig=moreHtml}
 
- const archSig=arch.length?`${renaming||""}|${[...opened].sort().join(",")}|${tags.join(",")}|`+arch.map(c=>{const k=String(c.id),ks=kids[c.id]||[];return opened.has(k)?`O:${k}:${cardBaseSig(c,fresh(c)||ks.some(fresh),true,tags)}:${ks.map(r=>replySig(r,fresh)).join(",")}`:`C:${k}:${c.author}:${c.tag||""}:${c.body||""}:${imgsOf(c).length}:${c.audio_path?1:0}:${ks.length}`}).join("||"):"";
+ const archSig=arch.length?`${renaming||""}|${[...opened].sort().join(",")}|${tags.join(",")}|`+arch.map(c=>{const k=String(c.id),ks=kids[c.id]||[],u=unreadInfo(c,ks);return opened.has(k)?`O:${k}:${cardBaseSig(c,u,true,tags)}:${ks.map(r=>replySig(r,u.w)).join(",")}`:`C:${k}:${c.author}:${c.tag||""}:${c.body||""}:${imgsOf(c).length}:${c.audio_path?1:0}:${ks.length}:${metaOf(c).mood||""}`}).join("||"):"";
  if(archSig!==lastArchSig){
   lastArchSig=archSig;
   if(!arch.length){archEl.innerHTML=""}
@@ -350,17 +592,17 @@ function render(){
    const savedCards=new Map();
    archEl.querySelectorAll("article.c.inarch").forEach(el=>savedCards.set(el.dataset.id,el));
    const a=document.activeElement,rnt=archEl.querySelector("[data-rnt]"),keepRnt=rnt&&a===rnt,rntKey=rnt?rnt.dataset.rnt:null,rntVal=rnt?rnt.value:"",rntSel=keepRnt?[rnt.selectionStart,rnt.selectionEnd]:null;
-   const ac=c=>{const ks=kids[c.id]||[],k=String(c.id);if(opened.has(k))return `<div data-aslot="${k}"></div>`;
-    const sum=c.body?c.body.slice(0,60)+(c.body.length>60?"…":""):imgsOf(c).length?`［${imgsOf(c).length} 张图］`:c.audio_path?"［语音］":"";
+   const ac=c=>{const ks=kids[c.id]||[],k=String(c.id),mo=moodOf(metaOf(c).mood);if(opened.has(k))return `<div data-aslot="${k}"></div>`;
+    const sum=(mo?mo.ico+" ":"")+(c.body?c.body.slice(0,60)+(c.body.length>60?"…":""):imgsOf(c).length?`［${imgsOf(c).length} 张图］`:c.audio_path?"［语音］":"");
     return `<button type="button" class="ac" data-open="${k}"><span class="tx">${esc(sum)}</span><span class="meta">${esc(NAME[c.author]||"")} · ${when(c.created_at)} · ${ks.length} 句来回</span></button>`};
    archEl.innerHTML=`<details class="arch"${archOpen?" open":""}><summary>归档 · ${arch.length} 张<small>（两个星期没动的会自己收进来，也可以手动收）</small></summary>${tags.map(t=>{const l=arch.filter(c=>tagOf(c)===t);return l.length?`<div class="tg"><h4>${esc(t)} <small>${l.length}</small>${t==="乱七八糟"?"":renaming===t?`<span class="nt"><input data-rnt="${esc(t)}" maxlength="12" value="${esc(t)}" aria-label="分类的新名字"><button type="button" data-rnok="${esc(t)}">改</button><button type="button" data-rn="">算了</button></span>`:`<button type="button" class="act" data-rn="${esc(t)}">改名</button>`}</h4><div class="al">${l.map(ac).join("")}</div></div>`:""}).join("")}</details>`;
    const byId=new Map(arch.map(c=>[String(c.id),c]));
    archEl.querySelectorAll("[data-aslot]").forEach(slot=>{
     const k=slot.dataset.aslot,c=byId.get(k);if(!c)return;
-    const ks=kids[c.id]||[];
+    const ks=kids[c.id]||[],u=unreadInfo(c,ks);
     let el=savedCards.get(k);
-    if(el)patchCardEl(el,c,ks,fresh,true,tags);
-    else el=createCardEl(c,ks,fresh,true,tags);
+    if(el)patchCardEl(el,c,ks,u,true,tags);
+    else el=createCardEl(c,ks,u,true,tags);
     slot.replaceWith(el);
    });
    if(rntKey!==null){const r2=[...archEl.querySelectorAll("[data-rnt]")].find(x=>x.dataset.rnt===rntKey);if(r2){r2.value=rntVal;if(keepRnt){r2.focus({preventScroll:true});try{r2.setSelectionRange(rntSel[0],rntSel[1])}catch(e){}}}}
@@ -377,6 +619,22 @@ const markScroll=()=>{scrolling=true;clearTimeout(scrollT);scrollT=setTimeout(()
 window.addEventListener("scroll",markScroll,{passive:true});
 document.addEventListener("touchmove",markScroll,{passive:true});
 
+$("unreadGo").addEventListener("click",()=>{
+ if(!latestUnreadCards.length)return;
+ const item=latestUnreadCards[unreadCursor%latestUnreadCards.length];
+ unreadCursor++;
+ const cid=String(item.c.id);
+ if(!list.querySelector(`article.c[data-id="${cid}"]`)){shown=Math.max(shown,notes.length);keepRender()}
+ flashId=cid;keepRender();
+ const el=list.querySelector(`article.c[data-id="${cid}"]`);
+ if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});
+ setTimeout(()=>{if(flashId===cid){flashId=null;const cur=list.querySelector(`article.c[data-id="${cid}"]`);if(cur)cur.classList.remove("flash")}},1600);
+});
+$("unreadAll").addEventListener("click",()=>{
+ const ids=latestUnreadCards.map(x=>x.c.id);
+ ids.forEach(id=>markCardRead(id));
+});
+
 async function patch(id,data){st.textContent="收拾中…";
  try{const out=await rest(`notes?id=eq.${id}`,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(data)});
   const n=Array.isArray(out)?out[0]:null;if(n){const i=notes.findIndex(x=>x.id===n.id);if(i>=0)notes[i]=n;lastDataSig=notesSig(notes)}st.textContent="";keepRender()}catch(err){st.textContent="没弄好，网不好的话等等再试"}}
@@ -386,7 +644,7 @@ async function upload(blob,ext){const p=`${room}/${Date.now().toString(36)}${Mat
  const r=await fetch(`${U}/storage/v1/object/media/${p.split("/").map(encodeURIComponent).join("/")}`,{method:"POST",headers:{apikey:K,"Content-Type":blob.type||"application/octet-stream"},body:blob});
  if(!r.ok)throw new Error("upload "+r.status);return p}
 async function post(row){const out=await rest("notes",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({author:me,...row})});
- const n=Array.isArray(out)?out[0]:null;if(n&&!notes.some(x=>x.id===n.id)){notes.push(n);lastId=Math.max(lastId,n.id);lastDataSig=notesSig(notes);store("mao_seen_"+me,String(lastId))}return n}
+ const n=Array.isArray(out)?out[0]:null;if(n&&!notes.some(x=>x.id===n.id)){notes.push(n);lastId=Math.max(lastId,n.id);lastDataSig=notesSig(notes)}return n}
 async function shrink(x){if(!/^image\/(jpeg|png|webp)$/.test(x.type))return x;
  try{const bm=await createImageBitmap(x),k=Math.min(1,1600/Math.max(bm.width,bm.height));if(k===1&&x.size<1200000)return x;
   const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);
@@ -394,16 +652,29 @@ async function shrink(x){if(!/^image\/(jpeg|png|webp)$/.test(x.type))return x;
 const extOf=b=>/png/.test(b.type)?"png":/gif/.test(b.type)?"gif":/webp/.test(b.type)?"webp":"jpg";
 const isImg=x=>x&&/^image\//.test(x.type);
 async function upImg(x){const b=await shrink(x);return upload(b,extOf(b))}
-function showPv(k){if(!k){pv0.innerHTML=pvHtml("");return}
+function showPv(k){if(!k){pv0.innerHTML=pvHtml("");syncAudioUI();return}
  const pv=list.querySelector(`article.c[data-id="${CSS.escape(String(k))}"] > .pv`);
- if(pv)pv.innerHTML=pvHtml(k);else keepRender()}
+ if(pv){pv.innerHTML=pvHtml(k);syncAudioUI()}else keepRender()}
 function addPend(k,files){const l=pend[k]=pend[k]||[];for(const x of files)if(isImg(x)&&l.length<9)l.push({f:x,u:URL.createObjectURL(x)});showPv(k)}
 function clearPend(k){(pend[k]||[]).forEach(p=>URL.revokeObjectURL(p.u));delete pend[k]}
-async function sendFrom(k,text,done){const imgs=(pend[k]||[]).slice();if(!text&&!imgs.length)return;
- try{const paths=[];for(let i=0;i<imgs.length;i++){st.textContent=`传图中 ${i+1}/${imgs.length}…`;paths.push(await upImg(imgs[i].f))}
-   const row={body:text||null};if(paths.length)row.images=paths;if(k)row.re=+k;await post(row);
-  clearPend(k);st.textContent="";done();showPv(k);keepRender()}
- catch(err){st.textContent="没发出去，网不好的话等等再点一次"}}
+function clearVPend(k){const vp=vpend[k];if(!vp)return;if(playingSrc===vp.u)stopAudio();URL.revokeObjectURL(vp.u);delete vpend[k]}
+async function sendFrom(k,text,done){
+ const imgs=(pend[k]||[]).slice(),vp=vpend[k]||null;
+ if(!text&&!imgs.length&&!vp)return;
+ try{
+  const paths=[];for(let i=0;i<imgs.length;i++){st.textContent=`传图中 ${i+1}/${imgs.length}…`;paths.push(await upImg(imgs[i].f))}
+  const row={body:text||null};
+  if(paths.length)row.images=paths;
+  if(vp){st.textContent="传语音中…";row.audio_path=await upload(vp.blob,/mp4|aac|m4a/.test(vp.mime)?"m4a":"webm");row.audio_secs=vp.secs}
+  if(k)row.re=+k;
+  else if(compMoodVal)row.meta={mood:compMoodVal};
+  await post(row);
+  clearPend(k);clearVPend(k);
+  if(!k&&compMoodVal){compMoodVal="";renderCompMood()}
+  st.textContent="";done();showPv(k);
+  if(k){const c=notes.find(n=>n.id===+k);if(c&&unreadInfo(c,notes.filter(n=>n.re===c.id)).total>0)markCardRead(+k)}
+  keepRender();
+ }catch(err){st.textContent="没发出去，网不好的话等等再点一次"}}
 f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector(".drop");b.disabled=true;await sendFrom("",txt.value.trim(),()=>{txt.value=""});b.disabled=false});
 txt.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();f.requestSubmit()}});
 txt.addEventListener("paste",e=>{const fs=[...(e.clipboardData?.files||[])].filter(isImg);if(fs.length){e.preventDefault();addPend("",fs)}});
@@ -415,28 +686,59 @@ list.addEventListener("paste",e=>{const inp=e.target.closest(".rp input:not([typ
 document.addEventListener("dragover",e=>{if(!main.hidden)e.preventDefault()});
 document.addEventListener("drop",e=>{if(main.hidden)return;const fs=[...(e.dataTransfer?.files||[])].filter(isImg);if(!fs.length)return;e.preventDefault();const c=e.target.closest&&e.target.closest(".c");addPend(c?c.dataset.id:"",fs)});
 
-/* ---------- 语音 ---------- */
+/* ---------- 语音录制（支持先试听再发 / 直接发） ---------- */
 let rec=null,recT=null,recAt=0;
 const recb=$("recb"),rect=$("rect");
 async function startRec(k){if(rec)return;
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){st.textContent="这个浏览器录不了音，用手机自带的浏览器（Safari / Chrome）打开试试";return}
+ stopAudio();
  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(err){st.textContent="没拿到麦克风，要在浏览器里允许一下";return}
  const type=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
  const chunks=[];rec=new MediaRecorder(stream,type?{mimeType:type}:undefined);rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recT);recb.hidden=true;const cancel=rec._cancel,secs=Math.max(1,Math.round((Date.now()-recAt)/1000)),mt=rec.mimeType||type||"audio/webm";rec=null;
-  if(cancel||!chunks.length)return;st.textContent="传语音中…";
-  try{const p=await upload(new Blob(chunks,{type:mt}),/mp4|aac|m4a/.test(mt)?"m4a":"webm");await post({audio_path:p,audio_secs:secs,re:k?+k:null});st.textContent="";keepRender()}catch(err){st.textContent="语音没发出去，再录一次试试"}};
- rec.start();recAt=Date.now();recb.hidden=false;const tag=k?"回这张卡":"丢一张新卡";rect.textContent=`录音中 0″ · ${tag}`;
- recT=setInterval(()=>{const s=Math.round((Date.now()-recAt)/1000);rect.textContent=`录音中 ${s}″ · ${tag}`;if(s>=60&&rec)rec.stop()},500)}
-$("rsend").addEventListener("click",()=>{if(rec&&rec.state!=="inactive")rec.stop()});
-$("rcancel").addEventListener("click",()=>{if(rec&&rec.state!=="inactive"){rec._cancel=true;rec.stop()}});
+ rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recT);recb.hidden=true;
+  const mode=rec._mode||"preview",secs=Math.max(1,Math.round((Date.now()-recAt)/1000)),mt=rec.mimeType||type||"audio/webm";rec=null;
+  if(mode==="cancel"||!chunks.length)return;
+  const blob=new Blob(chunks,{type:mt});
+  if(mode==="preview"){
+   clearVPend(k);
+   vpend[k]={blob,u:URL.createObjectURL(blob),secs,mime:mt};
+   showPv(k);
+   st.textContent="录好啦，先试听一下再点丢 / 回";
+   return;
+  }
+  st.textContent="传语音中…";
+  try{const p=await upload(blob,/mp4|aac|m4a/.test(mt)?"m4a":"webm");
+   const row={audio_path:p,audio_secs:secs,re:k?+k:null};
+   if(!k&&compMoodVal)row.meta={mood:compMoodVal};
+   await post(row);
+   if(!k&&compMoodVal){compMoodVal="";renderCompMood()}
+   if(k)markCardRead(+k);
+   st.textContent="";keepRender()}catch(err){st.textContent="语音没发出去，再录一次试试"}};
+ rec.start();recAt=Date.now();recb.hidden=false;rect.textContent="0:00";
+ recT=setInterval(()=>{const s=Math.round((Date.now()-recAt)/1000);rect.textContent=fmtSec(s);if(s>=60&&rec){rec._mode="preview";rec.stop()}},500)}
+$("rprev").addEventListener("click",()=>{if(rec&&rec.state!=="inactive"){rec._mode="preview";rec.stop()}});
+$("rsend").addEventListener("click",()=>{if(rec&&rec.state!=="inactive"){rec._mode="send";rec.stop()}});
+$("rcancel").addEventListener("click",()=>{if(rec&&rec.state!=="inactive"){rec._mode="cancel";rec.stop()}});
 
 /* ---------- 点来点去 ---------- */
 async function delNote(id){st.textContent="删除中…";
  try{await rest(`notes?id=eq.${id}`,{method:"DELETE"});notes=notes.filter(n=>n.id!==id&&n.re!==id);lastDataSig=notesSig(notes);st.textContent="";keepRender()}catch(err){st.textContent="没删掉，网不好的话等等再试"}}
 list.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.arch"))archOpen=e.target.open},true);
 document.addEventListener("click",e=>{
- const pk=e.target.closest("[data-pick]");if(pk){picking=picking===pk.dataset.pick?null:pk.dataset.pick;naming=null;keepRender();return}
+ const cm=e.target.closest("[data-cmood]");if(cm){compMoodVal=compMoodVal===cm.dataset.cmood?"":cm.dataset.cmood;renderCompMood();return}
+ const mp=e.target.closest("[data-moodpick]");if(mp){moodPicking=moodPicking===mp.dataset.moodpick?null:mp.dataset.moodpick;picking=null;reactPicking=null;keepRender();return}
+ const sm=e.target.closest("[data-setmood]");if(sm){const id=+sm.dataset.setmood,mv=sm.dataset.mv;moodPicking=null;patchMeta(id,m=>{const nm={...m};if(mv)nm.mood=mv;else delete nm.mood;return nm});return}
+ const mr=e.target.closest("[data-markread]");if(mr){markCardRead(+mr.dataset.markread);return}
+ const rpk=e.target.closest("[data-rpick]");if(rpk){reactPicking=reactPicking===rpk.dataset.rpick?null:rpk.dataset.rpick;moodPicking=null;picking=null;keepRender();return}
+ const rb=e.target.closest("[data-react]");if(rb){const id=+rb.dataset.react,rv=rb.dataset.rv;reactPicking=null;
+  patchMeta(id,m=>{
+   const cur=m.reacts&&typeof m.reacts==="object"&&!Array.isArray(m.reacts)?{...m.reacts}:{};
+   const arr=Array.isArray(cur[me])?cur[me].slice():[];
+   const ix=arr.indexOf(rv);if(ix>=0)arr.splice(ix,1);else arr.push(rv);
+   if(arr.length)cur[me]=arr;else delete cur[me];
+   const nm={...m};if(Object.keys(cur).length)nm.reacts=cur;else delete nm.reacts;return nm;
+  });return}
+ const pk=e.target.closest("[data-pick]");if(pk){picking=picking===pk.dataset.pick?null:pk.dataset.pick;naming=null;moodPicking=null;reactPicking=null;keepRender();return}
  const tg=e.target.closest("[data-tag]");if(tg){applyTag(+tg.dataset.k,tg.dataset.tag,!!tg.closest(".inarch"));return}
  const nt=e.target.closest("[data-newtag]");if(nt){naming=nt.dataset.newtag;keepRender();const i=list.querySelector(`[data-ntk="${naming}"]`);if(i)i.focus();return}
  const mk=e.target.closest("[data-mk]");if(mk){makeTag(mk.dataset.mk);return}
@@ -448,17 +750,14 @@ document.addEventListener("click",e=>{
  const dl=e.target.closest(".del");if(dl){if(!dl.classList.contains("arm")){dl.classList.add("arm");dl.textContent=+dl.dataset.kids?"再点一下，连下面的回复一起删":"再点一下删掉";setTimeout(()=>{if(dl.isConnected){dl.classList.remove("arm");dl.textContent="删"}},3000);return}
   delNote(+dl.dataset.del);return}
  const x=e.target.closest(".pv button[data-i]");if(x){const k=x.dataset.k,l=pend[k]||[],p=l.splice(+x.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.u);if(!l.length)delete pend[k];showPv(k);return}
+ const vx=e.target.closest("[data-vdel]");if(vx){const k=vx.dataset.vdel;clearVPend(k);showPv(k);return}
  const m=e.target.closest(".mic");if(m){startRec(m.dataset.k||"");return}
  if(e.target.closest(".more")){shown+=20;keepRender();return}
  const im=e.target.closest(".g img");if(im){lbSet=[...im.parentNode.querySelectorAll("img")].map(x=>x.src);lbAt=lbSet.indexOf(im.src);lbShow();lb.hidden=false;return}
- const v=e.target.closest(".vo");if(!v)return;
- const src=v.dataset.a;
- if(playingSrc===src&&player){player.pause();return}
- if(player)player.pause();
- player=new Audio(src);playingSrc=src;syncAudioUI();
- const end=()=>{if(playingSrc===src)playingSrc=null;syncAudioUI()};
- player.addEventListener("pause",end);player.addEventListener("ended",end);
- player.play().catch(()=>{end();st.textContent="这条语音放不出来，可能是这台手机不认这个格式"})});
+ const sp=e.target.closest("[data-vspd]");if(sp){playRate=SPEEDS[(SPEEDS.indexOf(playRate)+1)%SPEEDS.length];store("mao_vspd",String(playRate));if(!audioEl.paused)audioEl.playbackRate=playRate;syncAudioUI();return}
+ const sk=e.target.closest("[data-vseek]");if(sk){const r=sk.getBoundingClientRect(),ratio=r.width>0?Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)):0;playVoice(sk.dataset.vseek,sk.dataset.vdur,ratio);return}
+ const vp=e.target.closest("[data-vplay]");if(vp){playVoice(vp.dataset.vplay,vp.dataset.vdur);return}
+});
 let lbSet=[],lbAt=0,tx0=null;
 const lbc=lb.querySelector(".lbc"),lbp=lb.querySelector(".prev"),lbx=lb.querySelector(".next");
 function lbShow(){lbi.src=lbSet[lbAt]||"";const many=lbSet.length>1;lbp.hidden=lbx.hidden=!many;lbc.textContent=many?`${lbAt+1} / ${lbSet.length}`:""}
