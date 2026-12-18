@@ -280,7 +280,7 @@ let baseSeen=0,localRead={},unreadCursor=0,flashId=null;
 let lastDataSig="",lastArchSig="",composing=false,scrolling=false,scrollT=null,pendingRender=false;
 let compMoodVal="",moodPicking=null,reactPicking=null;
 let playRate=SPEEDS.includes(Number(store("mao_vspd")))?Number(store("mao_vspd")):1;
-const pend={},vpend={},metaQueue={};
+const pend={},vpend={},metaQueue={},metaBusy={};
 
 function renderCompMood(){
  compMoodEl.innerHTML=`<span class="mlab">印章：</span>`+MOODS.map(m=>`<button type="button" class="mchip${compMoodVal===m.k?" on":""}" data-cmood="${m.k}">${m.ico} ${m.label}</button>`).join("");
@@ -325,7 +325,8 @@ const notesSig=arr=>arr.length+"#"+arr.map(rowSig).join("\n");
 async function load(full){if(busy)return;busy=true;
  try{const rows=full?await rest("notes?select=*&order=id.asc&limit=2000"):await rest(`notes?select=*&id=gt.${lastId}&order=id.asc`);
   const known=new Set(notes.map(n=>n.id)),add=rows.filter(r=>!known.has(r.id));
-  const next=full?rows:notes.concat(add);
+  let next=full?rows:notes.concat(add);
+  if(full&&Object.keys(metaBusy).length){const cur=new Map(notes.map(n=>[n.id,n]));next=next.map(r=>metaBusy[r.id]&&cur.has(r.id)?{...r,meta:metaOf(cur.get(r.id))}:r)}
   if(rows.length)lastId=Math.max(lastId,...rows.map(r=>r.id));
   if(baseSeen<0){
    let maxSrv=0;
@@ -359,13 +360,15 @@ function patchMeta(id,mutator){
    const merged=mutator(JSON.parse(JSON.stringify(cur)));
    const out=await rest(`notes?id=eq.${id}`,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({meta:merged})});
    const row=Array.isArray(out)?out[0]:null;
-   if(row){const i=notes.findIndex(x=>x.id===row.id);if(i>=0)notes[i]=row;lastDataSig=notesSig(notes);scheduleRender(false)}
+   if(!row)throw new Error("not saved");
+   {const i=notes.findIndex(x=>x.id===row.id);if(i>=0)notes[i]=row;lastDataSig=notesSig(notes);scheduleRender(false)}
   }catch(err){
    const i=notes.findIndex(x=>x.id===id);
    if(i>=0){notes[i]={...notes[i],meta:prev};lastDataSig=notesSig(notes);keepRender()}
-   st.textContent="没存上，网不好的话等等再试";
-  }
+   st.textContent="章没贴上，存不进去";
+  }finally{if(!--metaBusy[id])delete metaBusy[id]}
  };
+ metaBusy[id]=(metaBusy[id]||0)+1;
  const chain=(metaQueue[id]||Promise.resolve()).then(run,run);
  metaQueue[id]=chain;
  return chain;
