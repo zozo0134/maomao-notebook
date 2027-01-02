@@ -188,7 +188,7 @@ function openSheet(html){if(!sheet){sheet=document.createElement("div");sheet.cl
 function closeSheet(){if(!sheet||sheet.hidden||busy)return;sheet.hidden=true;sheet.innerHTML="";adding=null;document.body.style.overflow=""}
 const smsg=t=>{const m=sheet&&sheet.querySelector(".msg");if(m)m.textContent=t};
 const top0=t=>`<div class="sh-top"><h3>${t}</h3><button type="button" class="x" data-sx aria-label="关上">✕</button></div>`;
-const WQ={where:["微博","小红书"],range:["现在能看到的全部","最近半年","最近一个月"],what:["全都要","长篇","短打","图文"]};
+const WQ={where:["微博","小红书","AO3"],range:["现在能看到的全部","最近半年","最近一个月"],what:["全都要","长篇","短打","图文"]};
 function linkSheet(b){const d=b?D(b):{},w=d.wish||{},ws=[...new Set(real().map(wOf).filter(Boolean))].slice(0,8),wq=(k,l)=>l.length?`<div class="wq">${l.map(t=>`<button type="button" data-wq="${k}" data-v="${E(t)}">${E(k==="Who"?alName(t).replace(/ 的相册$/,""):t)}</button>`).join("")}</div>`:"";
  openSheet(`${top0(b?"改愿望":"许个愿")}<p>都是选填，写一样就能许。写得细，九九取得准。</p><label class="fld">想要谁的<input id="wWho" maxlength="60" value="${E(w.who||"")}" placeholder="作者的名字"></label>${wq("Who",ws)}
   <label class="fld">在哪个平台<input id="wWhere" maxlength="20" value="${E(w.where||"")}" placeholder="别的平台就自己写"></label>${wq("Where",WQ.where)}
@@ -198,7 +198,7 @@ function linkSheet(b){const d=b?D(b):{},w=d.wish||{},ws=[...new Set(real().map(w
   <label class="fld">还有要说的，可以空着<input id="wNote" maxlength="200" value="${E(w.note||"")}" placeholder="比如 吐槽不要"></label>
   <div class="btns"><button type="button" class="btn main" data-lsave="${b?b.id:""}">${b?"改好了":"许愿"}</button></div><div class="msg" role="status"></div>`)}
 async function saveLink(id){const v=k=>$("#w"+k).value.trim(),w={who:v("Who"),where:v("Where"),range:v("Range"),what:v("What"),note:v("Note")},raw=$("#lU").value.trim(),m=/https?:\/\/[^\s\u3000-\u9fff，。；）】》"'<>]+/i.exec(raw),link=m?m[0]:"";
- if(raw&&!link||link.length>600){smsg("链接没认出来");return}if(!w.where&&link)w.where=/weibo\.|t\.cn\//i.test(link)?"微博":/xiaohongshu|xhslink/i.test(link)?"小红书":"";
+ if(raw&&!link||link.length>600){smsg("链接没认出来");return}if(!w.where&&link)w.where=/weibo\.|t\.cn\//i.test(link)?"微博":/xiaohongshu|xhslink/i.test(link)?"小红书":/archiveofourown|ao3\.org/i.test(link)?"AO3":"";
  if(!link&&!w.who&&!w.what&&!w.note){smsg("写一样就行，想要谁的或者要什么");return}
  const old=books.find(b=>b.id===+id);if(!old&&link&&real().some(b=>linkOf(b)===link)){smsg("这条已经在架子上了");return}
  const data={...(old?D(old):{fmt:"cbz",wait:true}),link,wish:w},title=([w.who,w.where,w.range,w.what].filter(Boolean).join(" · ")||w.note||"一条链接").slice(0,100);
