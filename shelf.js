@@ -13,6 +13,7 @@ const D=b=>b&&b.data&&typeof b.data==="object"?b.data:{};
 const other=()=>X.me()==="a"?"b":"a";
 const prog=(b,w)=>{const p=b["prog_"+w];return p&&typeof p==="object"?p:null};
 const FMT=f=>f==="cbz"?"图文":f||"";
+const isCard=b=>{const d=D(b);return d.wait||(d.look?d.look==="card":d.fmt==="cbz"||(d.fmt==="txt"&&+d.size>0&&+d.size<=60000))};
 const linkOf=b=>/^https?:\/\//i.test(D(b).link||"")?D(b).link:"";
 const pct=p=>p?Math.max(0,Math.min(100,Math.round(+p.p||0))):0;
 const mb=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round((+n||0)/1024))+" KB";
@@ -34,6 +35,7 @@ const css=document.createElement("style");css.textContent=`
 .bk em{position:absolute;top:3px;right:4px;font-style:normal;font-size:10px;line-height:1;background:#fff;color:#c43d6f;border-radius:4px;padding:2px 3px;font-weight:700}
 .p2{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:13px;color:var(--soft);margin:12px 0}
 .p2 span{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.p2 span i{display:block;height:100%;background:var(--pink)}
+.chips [aria-pressed=true]{background:#ff8fb5;border-color:#ff8fb5;color:#fff}
 .up{border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:8px;background:var(--bg)}
 .up small{color:var(--soft);font-size:12px;overflow-wrap:anywhere}.up .bad{color:var(--deep);font-weight:700}
 .upt{display:flex;align-items:center;gap:6px}.upt small{flex:1}
@@ -67,7 +69,20 @@ const css=document.createElement("style");css.textContent=`
 .toc{position:absolute;inset:0;z-index:2;background:var(--rb);overflow:auto;padding:calc(8px + env(safe-area-inset-top)) 14px 40px}
 .toc button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rl);background:transparent;color:var(--ri);min-height:46px;padding:8px 6px;font-size:15px}
 .toc button.on{color:#d9578a;font-weight:700}.toc .tx0{position:sticky;top:0;background:var(--rb);text-align:right;color:var(--rs)}
-.bk.wait{background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.28) 7px 14px);opacity:.8}
+.cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-bottom:14px}
+.cd{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.cd .op{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+.cv{position:relative;display:block;aspect-ratio:1/1.12;overflow:hidden;background:var(--bg)}
+.cv img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.cv .ex{display:block;height:100%;padding:14px 13px 0;font-size:13px;line-height:1.75;white-space:pre-line;overflow:hidden;color:light-dark(#6a4a58,#dcc6cf);-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
+.cd .in{display:block;padding:8px 40px 10px 12px;border-top:1.5px solid var(--line);min-height:62px}
+.cd .in b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.cd .in small{display:block;color:var(--soft);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd .mo{position:absolute;right:0;bottom:4px;width:42px;height:44px;border:0;background:transparent;color:var(--soft);font-size:18px}
+.cv i{position:absolute;right:8px;bottom:8px;font-style:normal;font-size:11px;line-height:1;background:rgba(60,20,40,.55);color:#fff;border-radius:999px;padding:4px 7px}
+.cv em{position:absolute;top:8px;left:8px;font-style:normal;font-size:11px;line-height:1;background:#ff8fb5;color:#fff;border-radius:999px;padding:4px 7px;font-weight:700}
+.cv u{position:absolute;left:0;bottom:0;height:3px;background:#ff8fb5;text-decoration:none}
+.cd.wait{border-style:dashed}.cd.wait .cv{display:grid;place-items:center;color:var(--soft);font-size:13px}
 .s-bar input{min-width:0}.s-bar .btn{flex:none}.sheet a.src{color:var(--deep);overflow-wrap:anywhere}
 .pics{touch-action:pan-y pinch-zoom}.pic{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .pic img{display:block;width:calc(min(100%,720px)*var(--z,1));max-width:none;height:auto;flex:none;-webkit-user-drag:none}.pic.big{align-items:flex-start}
@@ -91,6 +106,22 @@ const isNew=b=>!D(b).wait&&b.author!==X.me()&&!prog(b,X.me())&&b.id>(+X.store(se
 const shelves=()=>[...new Set(books.map(shelfOf))].sort((a,b)=>(a===NOSH)-(b===NOSH)||a.localeCompare(b,"zh"));
 function spine(b){const d=D(b),p=pct(prog(b,X.me())),h=158+((b.id*7)%4)*9;
  return `<button type="button" class="bk${d.wait?" wait":""}" data-bk="${b.id}" style="height:${h}px;background-color:${COLS.includes(d.color)?d.color:COLS[b.id%COLS.length]}" aria-label="${E(b.title)}">${prog(b,X.me())?`<u style="height:${16+Math.round(p*.5)}px"></u>`:""}${isNew(b)?"<em>新</em>":""}<b>${E(b.title)}</b><i>${d.wait?"等取":E(FMT(d.fmt))}</i></button>`}
+function card(b){const d=D(b),p=prog(b,X.me());
+ if(d.wait)return `<div class="cd wait"><button type="button" class="op" data-bk="${b.id}"><span class="cv">等九九来取</span><span class="in"><b>丢进来的链接</b><small>${E(X.NAME[b.author]||"")}</small></span></button></div>`;
+ return `<div class="cd"><button type="button" class="op" data-op="${b.id}"><span class="cv"><span data-cv="${b.id}" style="display:contents"></span>${isNew(b)?"<em>新</em>":""}${d.fmt==="cbz"&&d.n?`<i>${+d.n} 张</i>`:""}${p?`<u style="width:${pct(p)}%"></u>`:""}</span><span class="in"><b>${E(b.title)}</b><small>${E(d.writer||FMT(d.fmt))}</small></span></button><button type="button" class="mo" data-bk="${b.id}" aria-label="${E(b.title)} 的信息">⋯</button></div>`}
+/* 封面：图文存一张小图在书旁边（<file_path>.t.jpg），没有就现做一张补上；短篇取开头几行 */
+const cvs={};let cvIo=null;
+function cover(b){return cvs[b.id]||(cvs[b.id]=(async()=>{
+ if(D(b).fmt==="txt"){const t=decode(await getFile(b)).replace(/^\uFEFF/,"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(t.length>1&&t[0].length<40)t.shift();return {t:t.join("\n").slice(0,220)}}
+ if(D(b).fmt!=="cbz")return {t:""};
+ const tp=b.file_path+".t.jpg",g=await fetch(FU("authenticated/books/"+tp),{headers:FH()});if(g.ok)return {u:URL.createObjectURL(await g.blob())};
+ if(!window.fflate)await loadJs(V+"fflate.js");const k0=[];const buf=new Uint8Array(await getFile(b));window.fflate.unzipSync(buf,{filter:f=>{if(/\.(jpe?g|png|webp|gif)$/i.test(f.name)&&!/^__MACOSX/.test(f.name))k0.push(f.name);return false}});
+ const k=k0.sort((a,c)=>a.localeCompare(c,"en",{numeric:true}))[0];if(!k)return {t:""};const im=await createImageBitmap(new Blob([window.fflate.unzipSync(buf,{filter:f=>f.name===k})[k]]));
+ const w=Math.min(480,im.width),h=Math.round(Math.min(im.height*w/im.width,w*1.4)),c=document.createElement("canvas");c.width=w;c.height=h;const q2=c.getContext("2d");q2.fillStyle="#fff";q2.fillRect(0,0,w,h);q2.drawImage(im,0,0,w,im.height*w/im.width);
+ const o=await new Promise(y=>c.toBlob(y,"image/jpeg",.82));put(tp,o,"jpg",()=>{}).catch(()=>{});return {u:URL.createObjectURL(o)}})().catch(e=>{console.warn("cover",e);delete cvs[b.id];return {t:""}}))}
+function covers(){if(cvIo)cvIo.disconnect();cvIo=new IntersectionObserver(es=>es.forEach(async x=>{if(!x.isIntersecting)return;cvIo.unobserve(x.target);const n=x.target.querySelector("[data-cv]"),b=n&&books.find(y=>y.id===+n.dataset.cv);if(!b)return;
+  const c=await cover(b);if(!n.isConnected)return;const e=document.createElement(c.u?"img":"span");if(c.u){e.alt="";e.onload=()=>{if(e.naturalWidth>e.naturalHeight)e.style.objectFit="contain",e.style.objectPosition="center"};e.src=c.u}else{e.className="ex";e.textContent=c.t}n.replaceChildren(e)}),{rootMargin:"300px"});
+ el.querySelectorAll(".cd:not(.wait) .cv").forEach(n=>cvIo.observe(n))}
 function draw(){
  const act=document.activeElement,foc=act&&act.id==="sq"?[act.selectionStart,act.selectionEnd]:null;
  const k=q.trim().toLowerCase(),l=k?books.filter(b=>[b.title,D(b).writer,D(b).cp,D(b).shelf].join(" ").toLowerCase().includes(k)):books;
@@ -101,8 +132,9 @@ function draw(){
  else if(!books.length)body=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>架子还空着喵。txt、epub、pdf、一组图都能放，微博丢链接就行。</p></div>`;
  else if(!l.length)body=`<div class="empty"><p>没找到这本</p></div>`;
  else{const g={};l.forEach(b=>(g[shelfOf(b)]=g[shelfOf(b)]||[]).push(b));
-  body=shelves().filter(s=>g[s]).map(s=>`<div class="s-g"><h3>${E(s)} <small>${g[s].length} 本</small></h3><div class="s-row">${g[s].map(spine).join("")}</div></div>`).join("")}
+  body=shelves().filter(s=>g[s]).map(s=>`<div class="s-g"><h3>${E(s)} <small>${g[s].length}</small></h3>${(c=>c.length?`<div class="cds">${c.reverse().map(card).join("")}</div>`:"")(g[s].filter(isCard))}${(c=>c.length?`<div class="s-row">${c.map(spine).join("")}</div>`:"")(g[s].filter(b=>!isCard(b)))}</div>`).join("")}
  el.innerHTML=`${ok===true?`<div class="s-bar">${books.length>5?`<input id="sq" type="search" placeholder="找书名、作者、CP" aria-label="找书" value="${E(q)}">`:""}<label class="btn main">放一本<input type="file" id="sf" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label><button type="button" class="btn" data-lk>丢链接</button></div>`:""}${body}`;
+ covers();
  if(foc){const i=$("#sq");if(i){i.focus({preventScroll:true});i.setSelectionRange(foc[0],foc[1])}}
 }
 
@@ -135,6 +167,7 @@ function editSheet(b){const d=D(b),cur=COLS.includes(d.color)?d.color:COLS[b.id%
  openSheet(`${top0("改信息")}<label class="fld">书名<input id="eT" maxlength="100" value="${E(b.title)}"></label>
   <div class="row2"><label class="fld">作者<input id="eW" maxlength="40" value="${E(d.writer||"")}"></label><label class="fld">CP<input id="eC" maxlength="40" value="${E(d.cp||"")}"></label></div>
   <label class="fld">放哪一格<input id="eS" maxlength="16" value="${E(d.shelf||"")}" placeholder="没有就写个新的"></label>${chips()}
+  <div class="fld">摆成</div><div class="chips" id="eL">${[["card","卡片"],["book","书"]].map(([k,n])=>`<button type="button" data-look="${k}" aria-pressed="${(k==="card")===isCard(b)}">${n}</button>`).join("")}</div>
   <div class="fld">书脊颜色</div><div class="sw">${COLS.map((c,i)=>`<button type="button" data-ec="${c}" class="${c===cur?"on":""}" style="background:${c}" aria-label="颜色 ${i+1}"></button>`).join("")}</div>
   <div class="btns"><button type="button" class="btn main" data-esave="${b.id}">改好了</button></div><div class="msg" role="status"></div>`)}
 
@@ -169,7 +202,7 @@ function addSheet(){const good=adding.filter(a=>!a.bad&&!a.done).length;
 const FU=p=>`${X.U}/storage/v1/object/${p}`;
 const FH=()=>({apikey:X.K,"x-room":X.room()||""});
 const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,"0")).join("");
-const MIME={cbz:"application/zip",txt:"text/plain",epub:"application/epub+zip",pdf:"application/pdf"};
+const MIME={jpg:"image/jpeg",cbz:"application/zip",txt:"text/plain",epub:"application/epub+zip",pdf:"application/pdf"};
 function put(name,f,fmt,cb){return new Promise((yes,no)=>{const r=new XMLHttpRequest();r.open("POST",FU("books/"+name));
  Object.entries({...FH(),"Content-Type":MIME[fmt]}).forEach(([k,v])=>r.setRequestHeader(k,v));
  r.upload.onprogress=e=>{if(e.lengthComputable)cb(Math.round(e.loaded/e.total*100))};
@@ -381,6 +414,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(R)closeRd();else
 async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${n}]`);return x?[x,books.find(b=>b.id===+x.dataset[n])]:null};
  if(t===sheet||t.closest("[data-sx]")){closeSheet();return}if(busy)return;let m;
  const ch=t.closest("[data-chip]");if(ch){$("#eS").value=ch.dataset.chip;if(adding)adding.sh=ch.dataset.chip;return}
+ const lo=t.closest("[data-look]");if(lo){sheet.querySelectorAll("[data-look]").forEach(x=>x.setAttribute("aria-pressed",x===lo));return}
  const ec=t.closest("[data-ec]");if(ec){sheet.querySelectorAll("[data-ec]").forEach(x=>x.classList.toggle("on",x===ec));return}
  const ar=t.closest("[data-arm]");if(ar){adding.cp=$("#aC").value;adding.sh=$("#eS").value;const o=adding;adding=Object.assign(o.filter((_,i)=>i!==+ar.dataset.arm),{cp:o.cp,sh:o.sh});if(adding.length)addSheet();else closeSheet();return}
  if(t.closest("[data-lsave]")){saveLink();return}
@@ -388,13 +422,13 @@ async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${
  if((m=by("read"))&&m[1]){read(m[1]);return}
  if((m=by("edit"))&&m[1]){editSheet(m[1]);return}
  if((m=by("esave"))&&m[1]){const b=m[1],title=$("#eT").value.trim();if(!title){smsg("书名不能空着");return}
-  const c=sheet.querySelector("[data-ec].on"),data={...D(b),writer:$("#eW").value.trim(),cp:$("#eC").value.trim(),shelf:$("#eS").value.trim(),color:c?c.dataset.ec:D(b).color};
+  const c=sheet.querySelector("[data-ec].on"),data={...D(b),writer:$("#eW").value.trim(),cp:$("#eC").value.trim(),shelf:$("#eS").value.trim(),color:c?c.dataset.ec:D(b).color},lkb=sheet.querySelector("[data-look][aria-pressed=true]");if(lkb&&(lkb.dataset.look==="card")!==isCard(b))data.look=lkb.dataset.look;
   busy=true;smsg("改着…");try{const o=await X.rest(`books?id=eq.${b.id}`,{method:"PATCH",headers:JH,body:JSON.stringify({title,data})});if(!o||!o[0])throw 0;books=books.map(x=>x.id===b.id?o[0]:x);sig="";busy=false;closeSheet();draw()}catch(err){busy=false;smsg("没改成，等一下再试")}return}
  if((m=by("dl"))&&m[1]){const b=m[1];busy=true;smsg("拿书中…");try{const buf=await getFile(b,p=>smsg(`拿书中 ${p}%`)),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:MIME[D(b).fmt]||"application/octet-stream"}));a.download=b.title.replace(/[\\/:*?"<>|]/g," ").trim()+"."+(D(b).fmt||"txt");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);smsg("好了，在下载里")}catch(err){smsg("没拿到，网好一点再来")}busy=false;return}
  if((m=by("rm"))&&m[1]){const [x,b]=m;if(!x.classList.contains("arm")){x.classList.add("arm");x.textContent="两个人都会看不到，再点一下";setTimeout(()=>{if(x.isConnected){x.classList.remove("arm");x.textContent="拿下来"}},3500);return}
-  busy=true;smsg("拿下来…");try{await X.rest(`books?id=eq.${b.id}`,{method:"DELETE"});await dropFile(b.file_path);try{(await caches.open("mao-books")).delete(CK(b.file_path))}catch(e){}books=books.filter(y=>y.id!==b.id);sig="";busy=false;closeSheet();draw()}catch(err){busy=false;smsg("没拿下来，等一下再试")}}}
+  busy=true;smsg("拿下来…");try{await X.rest(`books?id=eq.${b.id}`,{method:"DELETE"});await dropFile(b.file_path);if(D(b).fmt==="cbz")dropFile(b.file_path+".t.jpg");try{(await caches.open("mao-books")).delete(CK(b.file_path))}catch(e){}books=books.filter(y=>y.id!==b.id);sig="";busy=false;closeSheet();draw()}catch(err){busy=false;smsg("没拿下来，等一下再试")}}}
 function init(x){X=x;el=x.el;
- el.addEventListener("click",e=>{if(e.target.closest("[data-lk]")){if(!busy)linkSheet();return}const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});
+ el.addEventListener("click",e=>{if(e.target.closest("[data-lk]")){if(!busy)linkSheet();return}const op=e.target.closest("[data-op]");if(op){const o=books.find(y=>y.id===+op.dataset.op);if(o)read(o);return}const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});
  el.addEventListener("input",e=>{if(e.target.id==="sq"&&!e.isComposing){q=e.target.value;draw()}});
  el.addEventListener("compositionend",e=>{if(e.target.id==="sq"){q=e.target.value;draw()}});
  el.addEventListener("change",e=>{if(e.target.id==="sf"){const f=[...e.target.files];e.target.value="";pick(f)}});
