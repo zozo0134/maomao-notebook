@@ -76,9 +76,12 @@ const css=document.createElement("style");css.textContent=`
 .toc{position:absolute;inset:0;z-index:2;background:var(--rb);overflow:auto;padding:calc(8px + env(safe-area-inset-top)) 14px 40px}
 .toc button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rl);background:transparent;color:var(--ri);min-height:46px;padding:8px 6px;font-size:15px}
 .toc button.on{color:#d9578a;font-weight:700}.toc .tx0{position:sticky;top:0;background:var(--rb);text-align:right;color:var(--rs)}
-.s-f{display:flex;gap:6px;align-items:center;overflow-x:auto;margin:0 -12px 10px;padding:0 12px;scrollbar-width:none}.s-f::-webkit-scrollbar{display:none}
-.s-f button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--deep);border-radius:999px;min-height:38px;padding:0 13px;font-size:13.5px}
-.s-f button small{opacity:.7}.s-f button[aria-pressed=true]{background:#ff8fb5;border-color:#ff8fb5;color:#fff}.s-f>span{flex:none;color:var(--soft);font-size:13px}
+.s-k{display:flex;align-items:center;gap:20px;margin:2px 4px 14px;border-bottom:1.5px solid var(--line)}
+.s-k button{flex:none;position:relative;border:0;background:transparent;color:var(--soft);padding:0;min-height:42px;font-size:15px}.s-k button small{font-size:11.5px;opacity:.75;margin-left:1px}
+.s-k button[aria-pressed=true]{color:var(--deep);font-weight:700}.s-k button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1.5px;height:3px;border-radius:3px;background:#ff8fb5}
+.s-k select{margin-left:auto;border:0;background:transparent;color:var(--soft);font-size:13.5px;min-height:42px;max-width:96px}
+.s-t{display:flex;gap:8px;overflow-x:auto;margin:0 -12px 18px;padding:0 16px;scrollbar-width:none}.s-t::-webkit-scrollbar{display:none}
+.s-t button{flex:none;border:0;background:light-dark(#fbdde7,#4a2f3b);color:var(--deep);border-radius:999px;min-height:32px;padding:0 12px;font-size:13px}.s-t button[aria-pressed=true]{background:#ff8fb5;color:#fff}
 .cv.q4{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:3px;background:var(--line)}.cv.q4>span{overflow:hidden;min-width:0;min-height:0;background:var(--card)}.cv.q4 img,.ph .cv img{object-fit:cover!important;object-position:top!important}
 .cd.al{overflow:visible}.cd.al .op{position:relative;z-index:1;background:var(--card);border-radius:14px;overflow:hidden}
 .cd.al::before{content:"";position:absolute;inset:-6px 10px auto;height:30px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
@@ -151,11 +154,10 @@ function covers(){if(cvIo)cvIo.disconnect();cvIo=new IntersectionObserver(es=>es
   const c=await cover(b);if(!n.isConnected)return;const e=document.createElement(c.u?"img":"span");if(c.u){e.alt="";e.onload=()=>{if(e.naturalWidth>e.naturalHeight)e.style.objectFit="contain",e.style.objectPosition="center"};e.src=c.u}else{e.className="ex";e.textContent=c.t}n.replaceChildren(e)}}),{rootMargin:"300px"});
  el.querySelectorAll(".cd:not(.wait) .cv,.ph .cv").forEach(n=>cvIo.observe(n))}
 function bars(at){const n=k=>books.filter(b=>k==="all"||kind(b)===k).length,bt=(a,v,on,t)=>`<button type="button" data-${a}="${E(v)}" aria-pressed="${on}">${t}</button>`;
- return `<div class="s-f">${[["all","全部"],...Object.entries(KN)].filter(([k])=>k==="all"||n(k)).map(([k,t])=>bt("fk",k,F.k===k,`${t} <small>${n(k)}</small>`)).join("")}</div>
- <div class="s-f"><span>按</span>${Object.entries(BY).map(([k,v])=>bt("by",k,F.by===k,v[0])).join("")}<span>排</span></div>${at.length?`<div class="s-f">${at.map(t=>bt("ft",t,ft.includes(t),"#"+E(t))).join("")}</div>`:""}`}
+ return `<div class="s-k">${[["all","全部"],...Object.entries(KN)].filter(([k])=>k==="all"||n(k)).map(([k,t])=>bt("fk",k,F.k===k,`${t} <small>${n(k)}</small>`)).join("")}<select data-bysel aria-label="怎么排">${Object.entries(BY).map(([k,v])=>`<option value="${k}"${F.by===k?" selected":""}>按${v[0]}</option>`).join("")}</select></div>${at.length?`<div class="s-t">${at.map(t=>bt("ft",t,ft.includes(t),"#"+E(t))).join("")}</div>`:""}`}
 function draw(){
  if(alb!==null&&alList(alb).length){el.innerHTML=album();covers();return}alb=null;
- const sx=[...el.querySelectorAll(".s-f")].map(n=>n.scrollLeft);setTimeout(()=>el.querySelectorAll(".s-f").forEach((n,i)=>n.scrollLeft=sx[i]||0));
+ const sx=[...el.querySelectorAll(".s-t")].map(n=>n.scrollLeft);setTimeout(()=>el.querySelectorAll(".s-t").forEach((n,i)=>n.scrollLeft=sx[i]||0));
  const act=document.activeElement,foc=act&&act.id==="sq"?[act.selectionStart,act.selectionEnd]:null;
  const at=allTags();ft=ft.filter(t=>at.includes(t));if(F.k!=="all"&&!books.some(b=>kind(b)===F.k))F.k="all";
  const ws=q.trim().toLowerCase().split(/\s+/).filter(Boolean),hay=b=>[b.title,D(b).writer,D(b).cp,D(b).shelf,KN[kind(b)],...tagsOf(b).map(t=>"#"+t)].join(" ").toLowerCase();
@@ -466,10 +468,10 @@ async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${
  if((m=by("rm"))&&m[1]){const [x,b]=m;if(!x.classList.contains("arm")){x.classList.add("arm");x.textContent="两个人都会看不到，再点一下";setTimeout(()=>{if(x.isConnected){x.classList.remove("arm");x.textContent="拿下来"}},3500);return}
   busy=true;smsg("拿下来…");try{await X.rest(`books?id=eq.${b.id}`,{method:"DELETE"});await dropFile(b.file_path);if(D(b).fmt==="cbz")dropFile(b.file_path+".t.jpg");try{(await caches.open("mao-books")).delete(CK(b.file_path))}catch(e){}books=books.filter(y=>y.id!==b.id);sig="";busy=false;closeSheet();draw()}catch(err){busy=false;smsg("没拿下来，等一下再试")}}}
 function init(x){X=x;el=x.el;try{const o=JSON.parse(x.store("mao_shv")||"{}");if(BY[o.by])F.by=o.by;if(KN[o.k])F.k=o.k}catch(e){}
- el.addEventListener("click",e=>{if(e.target.closest("[data-lk]")){if(!busy)linkSheet();return}const fb=e.target.closest("[data-fk],[data-by],[data-ft]");if(fb){const v=fb.dataset;if(v.fk)F.k=v.fk;else if(v.by)F.by=v.by;else ft=ft.includes(v.ft)?ft.filter(t=>t!==v.ft):[...ft,v.ft];x.store("mao_shv",JSON.stringify(F));draw();return}const al=e.target.closest("[data-al]");if(al){alY=scrollY;alb=al.dataset.al;history.pushState({mao:"al"},"");draw();scrollTo(0,0);return}if(e.target.closest("[data-alx]")){history.back();return}const op=e.target.closest("[data-op]");if(op){const o=books.find(y=>y.id===+op.dataset.op);if(o)read(o);return}const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});
+ el.addEventListener("click",e=>{if(e.target.closest("[data-lk]")){if(!busy)linkSheet();return}const fb=e.target.closest("[data-fk],[data-ft]");if(fb){const v=fb.dataset;if(v.fk)F.k=v.fk;else ft=ft.includes(v.ft)?ft.filter(t=>t!==v.ft):[...ft,v.ft];x.store("mao_shv",JSON.stringify(F));draw();return}const al=e.target.closest("[data-al]");if(al){alY=scrollY;alb=al.dataset.al;history.pushState({mao:"al"},"");draw();scrollTo(0,0);return}if(e.target.closest("[data-alx]")){history.back();return}const op=e.target.closest("[data-op]");if(op){const o=books.find(y=>y.id===+op.dataset.op);if(o)read(o);return}const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});
  el.addEventListener("input",e=>{if(e.target.id==="sq"&&!e.isComposing){q=e.target.value;draw()}});
  el.addEventListener("compositionend",e=>{if(e.target.id==="sq"){q=e.target.value;draw()}});
- el.addEventListener("change",e=>{if(e.target.id==="sf"){const f=[...e.target.files];e.target.value="";pick(f)}});
+ el.addEventListener("change",e=>{if(e.target.matches("[data-bysel]")){F.by=e.target.value;x.store("mao_shv",JSON.stringify(F));draw();return}if(e.target.id==="sf"){const f=[...e.target.files];e.target.value="";pick(f)}});
  document.addEventListener("input",e=>{if(!adding)return;const t=e.target;if(t.dataset.at!==undefined)adding[+t.dataset.at].t=t.value;if(t.dataset.aw!==undefined)adding[+t.dataset.aw].w=t.value});
  el.addEventListener("dragover",e=>e.preventDefault());el.addEventListener("drop",e=>{e.preventDefault();pick([...e.dataTransfer.files])})}
 return {init,refresh,hide(){on=false;alb=null},
