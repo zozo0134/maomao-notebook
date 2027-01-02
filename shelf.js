@@ -90,6 +90,10 @@ const css=document.createElement("style");css.textContent=`
 .ph .cv{aspect-ratio:1;border-radius:10px;background:var(--card);border:1px solid var(--line)}.ph .cv i{right:5px;bottom:5px;font-size:10px;padding:3px 6px}.ph .cv em{top:5px;left:5px}
 .ph .in{display:block;padding:4px 30px 0 2px;min-height:38px}.ph .in b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .ph .mo{position:absolute;right:-4px;bottom:0;width:36px;height:40px;border:0;background:transparent;color:var(--soft);font-size:16px}
+.ws{margin:0 0 20px;padding:12px 14px 4px;border:1.5px dashed var(--line);border-radius:16px;background:var(--card)}.ws h3{margin:0 0 4px;font-size:15px;color:var(--deep)}.ws h3 small{font-weight:400;color:var(--soft)}
+.ws button{display:flex;gap:10px;align-items:baseline;width:100%;min-height:44px;padding:9px 0;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-align:left;font-size:14px}
+.ws h3+button{border-top:0}.ws button span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.5}.ws button small{flex:none;color:var(--soft);font-size:12px}.ws button small.ok{color:var(--deep);font-weight:700}
+.wq{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}.wq button{border:1.5px solid var(--line);background:var(--bg);color:var(--deep);border-radius:999px;min-height:34px;padding:0 12px;font-size:13px}
 .cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-bottom:14px}
 .cd{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
 .cd .op{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left}
@@ -123,15 +127,17 @@ async function refresh(){if(!X.me()||!X.room())return;
   X.dot(books.some(isNew))}
  catch(e){if(noTable(e))ok=false;else if(ok===null&&on)ok="net";if(on&&!books.length)draw()}}
 const seenKey=()=>"mao_bseen_"+X.me();
-const isNew=b=>!D(b).wait&&b.author!==X.me()&&!prog(b,X.me())&&b.id>(+X.store(seenKey())||0);
+/* 许愿：books 里的一行，data.wait=true；想要什么写在 data.wish，或者只有一个 data.link。九九办完写 data.reply、data.done */
+const isW=b=>!!(D(b).wait||D(b).wish),real=()=>books.filter(b=>!isW(b));
+const wishTxt=b=>{const w=D(b).wish||{};return [w.who,w.range,w.what].filter(x=>typeof x==="string"&&x).join(" · ")||w.note||linkOf(b)||"许了个愿"};
+const isNew=b=>b.author!==X.me()&&!prog(b,X.me())&&b.id>(+X.store(seenKey())||0);
 function spine(b){const d=D(b),p=pct(prog(b,X.me())),h=158+((b.id*7)%4)*9;
  return `<button type="button" class="bk${d.wait?" wait":""}" data-bk="${b.id}" style="height:${h}px;background-color:${COLS.includes(d.color)?d.color:COLS[b.id%COLS.length]}" aria-label="${E(b.title)}">${prog(b,X.me())?`<u style="height:${16+Math.round(p*.5)}px"></u>`:""}${isNew(b)?"<em>新</em>":""}<b>${E(b.title)}</b><i>${d.wait?"等取":E(FMT(d.fmt))}</i></button>`}
 function card(b){const d=D(b),p=prog(b,X.me());
- if(d.wait)return `<div class="cd wait"><button type="button" class="op" data-bk="${b.id}"><span class="cv">等九九来取</span><span class="in"><b>丢进来的链接</b><small>${E(X.NAME[b.author]||"")}</small></span></button></div>`;
  return `<div class="cd"><button type="button" class="op" data-op="${b.id}"><span class="cv"><span data-cv="${b.id}" style="display:contents"></span>${isNew(b)?"<em>新</em>":""}${d.fmt==="cbz"&&d.n?`<i>${+d.n} 张</i>`:""}${p?`<u style="width:${pct(p)}%"></u>`:""}</span><span class="in"><b>${E(b.title)}</b><small>${E(d.writer||FMT(d.fmt))}</small>${tagsOf(b).length?`<small>${tagsOf(b).map(t=>"#"+E(t)).join(" ")}</small>`:""}</span></button><button type="button" class="mo" data-bk="${b.id}" aria-label="${E(b.title)} 的信息">⋯</button></div>`}
 /* 相册：同一个作者的图文有两篇以上就叠成一本，点进去一格一格摆开；搜索、点标签时照样一篇篇摊开 */
 const wOf=b=>String(D(b).writer||"").trim(),alName=w=>(w.replace(/[（(].*$/,"").trim()||w||"没写作者")+" 的相册";
-const inAl=b=>!D(b).wait&&kind(b)==="pic",when=b=>D(b).posted||String(b.created_at||"").slice(0,10);
+const inAl=b=>!isW(b)&&kind(b)==="pic",when=b=>D(b).posted||String(b.created_at||"").slice(0,10);
 const alList=w=>books.filter(b=>inAl(b)&&wOf(b)===w).sort((a,b)=>when(a)<when(b)?1:when(a)>when(b)?-1:b.id-a.id);
 const cnt=l=>`${l.length} 篇 · ${l.reduce((n,b)=>n+(+D(b).n||0),0)} 张`;
 function cards(l){if(q.trim()||ft.length)return l.map(card).join("");const seen=new Set();
@@ -151,24 +157,26 @@ function cover(b){return cvs[b.id]||(cvs[b.id]=(async()=>{
 function covers(){if(cvIo)cvIo.disconnect();cvIo=new IntersectionObserver(es=>es.forEach(async x=>{if(!x.isIntersecting)return;cvIo.unobserve(x.target);for(const n of x.target.querySelectorAll("[data-cv]")){const b=books.find(y=>y.id===+n.dataset.cv);if(!b)continue;
   const c=await cover(b);if(!n.isConnected)return;const e=document.createElement(c.u?"img":"span");if(c.u){e.alt="";e.onload=()=>{if(e.naturalWidth>e.naturalHeight)e.style.objectFit="contain",e.style.objectPosition="center"};e.src=c.u}else{e.className="ex";e.textContent=c.t}n.replaceChildren(e)}}),{rootMargin:"300px"});
  el.querySelectorAll(".cd:not(.wait) .cv,.ph .cv").forEach(n=>cvIo.observe(n))}
-function bars(at){const n=k=>books.filter(b=>k==="all"||kind(b)===k).length,bt=(a,v,on,t)=>`<button type="button" data-${a}="${E(v)}" aria-pressed="${on}">${t}</button>`;
+function pool(){const l=books.filter(isW).sort((a,b)=>!!D(a).done-!!D(b).done||b.id-a.id);if(!l.length||q.trim()||ft.length)return "";
+ return `<div class="ws"><h3>许愿池 <small>${l.filter(b=>!D(b).done).length||""}</small></h3>${l.map(b=>`<button type="button" data-bk="${b.id}"><span>${E(wishTxt(b))}</span><small${D(b).done?' class="ok"':""}>${D(b).done?"取来了":E(X.NAME[b.author]||"")+" · 等九九"}</small></button>`).join("")}</div>`}
+function bars(at){const n=k=>real().filter(b=>k==="all"||kind(b)===k).length,bt=(a,v,on,t)=>`<button type="button" data-${a}="${E(v)}" aria-pressed="${on}">${t}</button>`;
  return `<div class="s-k">${[["all","全部"],...Object.entries(KN)].filter(([k])=>k==="all"||n(k)).map(([k,t])=>bt("fk",k,F.k===k,`${t} <small>${n(k)}</small>`)).join("")}<select data-bysel aria-label="怎么排">${Object.entries(BY).map(([k,v])=>`<option value="${k}"${F.by===k?" selected":""}>按${v[0]}</option>`).join("")}</select></div>${at.length?`<div class="s-t">${at.map(t=>bt("ft",t,ft.includes(t),"#"+E(t))).join("")}</div>`:""}`}
 function draw(){
  if(alb!==null&&alList(alb).length){el.innerHTML=album();covers();return}alb=null;
  const sx=[...el.querySelectorAll(".s-t")].map(n=>n.scrollLeft);setTimeout(()=>el.querySelectorAll(".s-t").forEach((n,i)=>n.scrollLeft=sx[i]||0));
  const act=document.activeElement,foc=act&&act.id==="sq"?[act.selectionStart,act.selectionEnd]:null;
- const at=allTags();ft=ft.filter(t=>at.includes(t));if(F.k!=="all"&&!books.some(b=>kind(b)===F.k))F.k="all";
+ const at=allTags();ft=ft.filter(t=>at.includes(t));if(F.k!=="all"&&!real().some(b=>kind(b)===F.k))F.k="all";
  const ws=q.trim().toLowerCase().split(/\s+/).filter(Boolean),hay=b=>[b.title,D(b).writer,D(b).cp,KN[kind(b)],...tagsOf(b).map(t=>"#"+t)].join(" ").toLowerCase();
- const l=books.filter(b=>(F.k==="all"||kind(b)===F.k)&&ft.every(t=>tagsOf(b).includes(t))&&ws.every(w=>hay(b).includes(w)));
+ const l=real().filter(b=>(F.k==="all"||kind(b)===F.k)&&ft.every(t=>tagsOf(b).includes(t))&&ws.every(w=>hay(b).includes(w)));
  let body;
  if(ok===false)body=`<div class="empty"><p>书架搭好了，还没通电。<br>等 zozo 在后台跑完那一步，就能往上放了。</p></div>`;
  else if(ok==="net"&&!books.length)body=`<div class="empty"><p>网有点慢，还在试…</p></div>`;
  else if(ok===null)body=`<div class="empty"><p>翻书架中…</p></div>`;
- else if(!books.length)body=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>架子还空着喵。txt、epub、pdf、一组图都能放，微博丢链接就行。</p></div>`;
+ else if(!real().length)body=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>架子还空着喵。txt、epub、pdf、一组图都能放，想要谁的文就许个愿。</p></div>`;
  else if(!l.length)body=`<div class="empty"><p>没找到</p></div>`;
  else{const g={},of=BY[F.by][1];l.forEach(b=>(g[of(b)]=g[of(b)]||[]).push(b));const ord=Object.values(KN),ks=Object.keys(g).sort((a,b)=>F.by==="kind"?ord.indexOf(a)-ord.indexOf(b):(a===NOW)-(b===NOW)||a.localeCompare(b,"zh"));
   body=ks.map(s=>`<div class="s-g"><h3>${E(s)} <small>${g[s].length}</small></h3>${(c=>c.length?`<div class="cds">${cards(c.reverse())}</div>`:"")(g[s].filter(isCard))}${(c=>c.length?`<div class="s-row">${c.map(spine).join("")}</div>`:"")(g[s].filter(b=>!isCard(b)))}</div>`).join("")}
- el.innerHTML=`${ok===true?`<div class="s-bar">${books.length?`<input id="sq" type="search" placeholder="搜书名、作者、标签" aria-label="搜书架" value="${E(q)}">`:""}<label class="btn main">放一本<input type="file" id="sf" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label><button type="button" class="btn" data-lk>丢链接</button></div>${books.length?bars(at):""}`:""}${body}`;
+ el.innerHTML=`${ok===true?`<div class="s-bar">${books.length?`<input id="sq" type="search" placeholder="搜书名、作者、标签" aria-label="搜书架" value="${E(q)}">`:""}<label class="btn main">放一本<input type="file" id="sf" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label><button type="button" class="btn" data-lk>许愿</button></div>${real().length?bars(at):""}${pool()}`:""}${body}`;
  covers();
  if(foc){const i=$("#sq");if(i){i.focus({preventScroll:true});i.setSelectionRange(foc[0],foc[1])}}
 }
@@ -180,16 +188,23 @@ function openSheet(html){if(!sheet){sheet=document.createElement("div");sheet.cl
 function closeSheet(){if(!sheet||sheet.hidden||busy)return;sheet.hidden=true;sheet.innerHTML="";adding=null;document.body.style.overflow=""}
 const smsg=t=>{const m=sheet&&sheet.querySelector(".msg");if(m)m.textContent=t};
 const top0=t=>`<div class="sh-top"><h3>${t}</h3><button type="button" class="x" data-sx aria-label="关上">✕</button></div>`;
-function linkSheet(){openSheet(`${top0("丢个链接")}<label class="fld">微博复制的链接，整段贴进来也行<input id="lU" maxlength="2000" placeholder="https://weibo.com/…"></label>
-  ${tagFld("")}<p>先占个位，等九九来取。</p>
-  <div class="btns"><button type="button" class="btn main" data-lsave>丢进去</button></div><div class="msg" role="status"></div>`)}
-async function saveLink(){const m=/https?:\/\/[^\s\u3000-\u9fff，。；）】》"'<>]+/i.exec($("#lU").value); if(!m||m[0].length>600){smsg("没找到链接");return}const link=m[0];
- if(books.some(b=>linkOf(b)===link)){smsg("这条已经在架子上了");return}
- busy=true;smsg("丢着…");try{const o=await X.rest("books",{method:"POST",headers:JH,body:JSON.stringify({author:X.me(),title:"等九九来取",file_path:rnd()+".cbz",data:{fmt:"cbz",wait:true,link,tags:cutTags($("#eG").value)}})});
-  if(!Array.isArray(o)||!o[0])throw 0;books=books.concat(o[0]);sig="";busy=false;closeSheet();draw()}catch(e){busy=false;smsg("没丢进去，等一下再试")}}
+const WQ={range:["现在能看到的全部","最近半年","最近一个月"],what:["全都要","长篇","短打","图文"]};
+function linkSheet(b){const d=b?D(b):{},w=d.wish||{},ws=[...new Set(real().map(wOf).filter(Boolean))].slice(0,8),wq=(k,l)=>l.length?`<div class="wq">${l.map(t=>`<button type="button" data-wq="${k}" data-v="${E(t)}">${E(k==="Who"?alName(t).replace(/ 的相册$/,""):t)}</button>`).join("")}</div>`:"";
+ openSheet(`${top0(b?"改愿望":"许个愿")}<label class="fld">想要谁的<input id="wWho" maxlength="60" value="${E(w.who||"")}" placeholder="微博名，或者主页链接"></label>${wq("Who",ws)}
+  <label class="fld">什么时候的<input id="wRange" maxlength="40" value="${E(w.range||"")}" placeholder="比如 去年十月到现在"></label>${wq("Range",WQ.range)}
+  <label class="fld">要什么<input id="wWhat" maxlength="60" value="${E(w.what||"")}" placeholder="比如 只要甜的长篇"></label>${wq("What",WQ.what)}
+  <label class="fld">还有要说的，可以空着<input id="wNote" maxlength="200" value="${E(w.note||"")}" placeholder="比如 吐槽不要"></label>
+  <label class="fld">就想要某一条的话，贴链接<input id="lU" maxlength="2000" value="${E(d.link||"")}" placeholder="https://weibo.com/…"></label>
+  <div class="btns"><button type="button" class="btn main" data-lsave="${b?b.id:""}">${b?"改好了":"许愿"}</button></div><div class="msg" role="status"></div>`)}
+async function saveLink(id){const v=k=>$("#w"+k).value.trim(),w={who:v("Who"),range:v("Range"),what:v("What"),note:v("Note")},raw=$("#lU").value.trim(),m=/https?:\/\/[^\s\u3000-\u9fff，。；）】》"'<>]+/i.exec(raw),link=m?m[0]:"";
+ if(raw&&!link||link.length>600){smsg("链接没认出来");return}if(!link&&!w.who&&!w.what&&!w.note){smsg("写一样就行，想要谁的或者要什么");return}
+ const old=books.find(b=>b.id===+id);if(!old&&link&&books.some(b=>linkOf(b)===link)){smsg("这条已经在架子上了");return}
+ const data={...(old?D(old):{fmt:"cbz",wait:true}),link,wish:w},title=([w.who,w.range,w.what].filter(Boolean).join(" · ")||w.note||"一条链接").slice(0,100);
+ busy=true;smsg("许着…");try{const o=await X.rest(old?`books?id=eq.${old.id}`:"books",{method:old?"PATCH":"POST",headers:JH,body:JSON.stringify(old?{title,data}:{author:X.me(),title,file_path:rnd()+".cbz",data})});
+  if(!Array.isArray(o)||!o[0])throw 0;books=old?books.map(x=>x.id===old.id?o[0]:x):books.concat(o[0]);sig="";busy=false;closeSheet();draw()}catch(e){busy=false;smsg("没许上，等一下再试")}}
 function bookSheet(b){const d=D(b),bar=w=>{const p=prog(b,w);return `<div>${E(X.NAME[w])}</div><span><i style="width:${pct(p)}%"></i></span><div>${p?pct(p)+"%":"还没翻"}</div>`};
- const mine=b.author===X.me(),t=new Date(b.created_at),lk=linkOf(b),src=lk?`<p><a class="src" href="${E(lk)}" target="_blank" rel="noopener noreferrer">${d.wait?E(lk):"原帖"}</a></p>`:"",rm=mine?`<button type="button" class="btn" data-rm="${b.id}">拿下来</button>`:"";
- if(d.wait){openSheet(`${top0(E(b.title))}<p>${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 丢的</p>${src}<div class="btns">${rm}</div><div class="msg" role="status"></div>`);return}
+ const mine=b.author===X.me(),t=new Date(b.created_at),lk=linkOf(b),src=lk?`<p><a class="src" href="${E(lk)}" target="_blank" rel="noopener noreferrer">${isW(b)?E(lk):"原帖"}</a></p>`:"",rm=mine?`<button type="button" class="btn" data-rm="${b.id}">拿下来</button>`:"";
+ if(isW(b)){const w=d.wish||{},ln=(k,v)=>v?`<p>${k}：${E(v)}</p>`:"";openSheet(`${top0(d.done?"取来了":"等九九来取")}${ln("谁的",w.who)}${ln("什么时候的",w.range)}${ln("要什么",w.what)}${ln("备注",w.note)}${src}${d.reply?`<div class="up">🦊 ${E(d.reply)}</div>`:""}<p>${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 许的</p><div class="btns">${mine&&!d.done?`<button type="button" class="btn" data-wed="${b.id}">改一改</button>`:""}${rm}</div><div class="msg" role="status"></div>`);return}
  openSheet(`${top0(E(b.title))}
   ${d.writer||d.cp?`<p>${[d.writer,d.cp].filter(Boolean).map(E).join(" · ")}</p>`:""}
   ${tagsOf(b).length?`<p>${tagsOf(b).map(t=>"#"+E(t)).join(" ")}</p>`:""}${src}<p>${E(FMT(d.fmt))}${d.n?` ${+d.n} 张`:""} · ${mb(d.size)} · ${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 放的</p>
@@ -452,7 +467,9 @@ async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${
  const lo=t.closest("[data-look]");if(lo){sheet.querySelectorAll("[data-look]").forEach(x=>x.setAttribute("aria-pressed",x===lo));return}
  const ec=t.closest("[data-ec]");if(ec){sheet.querySelectorAll("[data-ec]").forEach(x=>x.classList.toggle("on",x===ec));return}
  const ar=t.closest("[data-arm]");if(ar){adding.cp=$("#aC").value;adding.tg=$("#eG").value;const o=adding;adding=Object.assign(o.filter((_,i)=>i!==+ar.dataset.arm),{cp:o.cp,tg:o.tg});if(adding.length)addSheet();else closeSheet();return}
- if(t.closest("[data-lsave]")){saveLink();return}
+ const lsv=t.closest("[data-lsave]");if(lsv){saveLink(lsv.dataset.lsave);return}
+ const wq=t.closest("[data-wq]");if(wq){$("#w"+wq.dataset.wq).value=wq.dataset.v;return}
+ if((m=by("wed"))&&m[1]){linkSheet(m[1]);return}
  if(t.closest("[data-aup]")){uploadAll();return}
  if((m=by("read"))&&m[1]){read(m[1]);return}
  if((m=by("edit"))&&m[1]){editSheet(m[1]);return}
