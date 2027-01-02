@@ -129,7 +129,7 @@ async function refresh(){if(!X.me()||!X.room())return;
 const seenKey=()=>"mao_bseen_"+X.me();
 /* 许愿：books 里的一行，data.wait=true；想要什么写在 data.wish，或者只有一个 data.link。九九办完写 data.reply、data.done */
 const isW=b=>!!(D(b).wait||D(b).wish),real=()=>books.filter(b=>!isW(b));
-const wishTxt=b=>{const w=D(b).wish||{};return [w.who,w.range,w.what].filter(x=>typeof x==="string"&&x).join(" · ")||w.note||linkOf(b)||"许了个愿"};
+const wishTxt=b=>{const w=D(b).wish||{};return [w.who,w.who||w.what?w.where:"",w.range,w.what].filter(x=>typeof x==="string"&&x).join(" · ")||w.note||linkOf(b)||"许了个愿"};
 const isNew=b=>b.author!==X.me()&&!prog(b,X.me())&&b.id>(+X.store(seenKey())||0);
 function spine(b){const d=D(b),p=pct(prog(b,X.me())),h=158+((b.id*7)%4)*9;
  return `<button type="button" class="bk${d.wait?" wait":""}" data-bk="${b.id}" style="height:${h}px;background-color:${COLS.includes(d.color)?d.color:COLS[b.id%COLS.length]}" aria-label="${E(b.title)}">${prog(b,X.me())?`<u style="height:${16+Math.round(p*.5)}px"></u>`:""}${isNew(b)?"<em>新</em>":""}<b>${E(b.title)}</b><i>${d.wait?"等取":E(FMT(d.fmt))}</i></button>`}
@@ -188,23 +188,25 @@ function openSheet(html){if(!sheet){sheet=document.createElement("div");sheet.cl
 function closeSheet(){if(!sheet||sheet.hidden||busy)return;sheet.hidden=true;sheet.innerHTML="";adding=null;document.body.style.overflow=""}
 const smsg=t=>{const m=sheet&&sheet.querySelector(".msg");if(m)m.textContent=t};
 const top0=t=>`<div class="sh-top"><h3>${t}</h3><button type="button" class="x" data-sx aria-label="关上">✕</button></div>`;
-const WQ={range:["现在能看到的全部","最近半年","最近一个月"],what:["全都要","长篇","短打","图文"]};
+const WQ={where:["微博","小红书"],range:["现在能看到的全部","最近半年","最近一个月"],what:["全都要","长篇","短打","图文"]};
 function linkSheet(b){const d=b?D(b):{},w=d.wish||{},ws=[...new Set(real().map(wOf).filter(Boolean))].slice(0,8),wq=(k,l)=>l.length?`<div class="wq">${l.map(t=>`<button type="button" data-wq="${k}" data-v="${E(t)}">${E(k==="Who"?alName(t).replace(/ 的相册$/,""):t)}</button>`).join("")}</div>`:"";
- openSheet(`${top0(b?"改愿望":"许个愿")}<label class="fld">想要谁的<input id="wWho" maxlength="60" value="${E(w.who||"")}" placeholder="微博名，或者主页链接"></label>${wq("Who",ws)}
+ openSheet(`${top0(b?"改愿望":"许个愿")}<label class="fld">想要谁的<input id="wWho" maxlength="60" value="${E(w.who||"")}" placeholder="作者的名字"></label>${wq("Who",ws)}
+  <label class="fld">在哪个平台<input id="wWhere" maxlength="20" value="${E(w.where||"")}" placeholder="别的平台就自己写"></label>${wq("Where",WQ.where)}
+  <label class="fld">链接，主页或者某一条都行<input id="lU" maxlength="2000" value="${E(d.link||"")}" placeholder="贴了就不怕重名找错人"></label>
   <label class="fld">什么时候的<input id="wRange" maxlength="40" value="${E(w.range||"")}" placeholder="比如 去年十月到现在"></label>${wq("Range",WQ.range)}
   <label class="fld">要什么<input id="wWhat" maxlength="60" value="${E(w.what||"")}" placeholder="比如 只要甜的长篇"></label>${wq("What",WQ.what)}
   <label class="fld">还有要说的，可以空着<input id="wNote" maxlength="200" value="${E(w.note||"")}" placeholder="比如 吐槽不要"></label>
-  <label class="fld">就想要某一条的话，贴链接<input id="lU" maxlength="2000" value="${E(d.link||"")}" placeholder="https://weibo.com/…"></label>
   <div class="btns"><button type="button" class="btn main" data-lsave="${b?b.id:""}">${b?"改好了":"许愿"}</button></div><div class="msg" role="status"></div>`)}
-async function saveLink(id){const v=k=>$("#w"+k).value.trim(),w={who:v("Who"),range:v("Range"),what:v("What"),note:v("Note")},raw=$("#lU").value.trim(),m=/https?:\/\/[^\s\u3000-\u9fff，。；）】》"'<>]+/i.exec(raw),link=m?m[0]:"";
- if(raw&&!link||link.length>600){smsg("链接没认出来");return}if(!link&&!w.who&&!w.what&&!w.note){smsg("写一样就行，想要谁的或者要什么");return}
- const old=books.find(b=>b.id===+id);if(!old&&link&&books.some(b=>linkOf(b)===link)){smsg("这条已经在架子上了");return}
- const data={...(old?D(old):{fmt:"cbz",wait:true}),link,wish:w},title=([w.who,w.range,w.what].filter(Boolean).join(" · ")||w.note||"一条链接").slice(0,100);
+async function saveLink(id){const v=k=>$("#w"+k).value.trim(),w={who:v("Who"),where:v("Where"),range:v("Range"),what:v("What"),note:v("Note")},raw=$("#lU").value.trim(),m=/https?:\/\/[^\s\u3000-\u9fff，。；）】》"'<>]+/i.exec(raw),link=m?m[0]:"";
+ if(raw&&!link||link.length>600){smsg("链接没认出来");return}if(!w.where&&link)w.where=/weibo\.|t\.cn\//i.test(link)?"微博":/xiaohongshu|xhslink/i.test(link)?"小红书":"";
+ if(!link&&!w.who&&!w.what&&!w.note){smsg("写一样就行，想要谁的或者要什么");return}
+ const old=books.find(b=>b.id===+id);if(!old&&link&&real().some(b=>linkOf(b)===link)){smsg("这条已经在架子上了");return}
+ const data={...(old?D(old):{fmt:"cbz",wait:true}),link,wish:w},title=([w.who,w.where,w.range,w.what].filter(Boolean).join(" · ")||w.note||"一条链接").slice(0,100);
  busy=true;smsg("许着…");try{const o=await X.rest(old?`books?id=eq.${old.id}`:"books",{method:old?"PATCH":"POST",headers:JH,body:JSON.stringify(old?{title,data}:{author:X.me(),title,file_path:rnd()+".cbz",data})});
   if(!Array.isArray(o)||!o[0])throw 0;books=old?books.map(x=>x.id===old.id?o[0]:x):books.concat(o[0]);sig="";busy=false;closeSheet();draw()}catch(e){busy=false;smsg("没许上，等一下再试")}}
 function bookSheet(b){const d=D(b),bar=w=>{const p=prog(b,w);return `<div>${E(X.NAME[w])}</div><span><i style="width:${pct(p)}%"></i></span><div>${p?pct(p)+"%":"还没翻"}</div>`};
  const mine=b.author===X.me(),t=new Date(b.created_at),lk=linkOf(b),src=lk?`<p><a class="src" href="${E(lk)}" target="_blank" rel="noopener noreferrer">${isW(b)?E(lk):"原帖"}</a></p>`:"",rm=mine?`<button type="button" class="btn" data-rm="${b.id}">拿下来</button>`:"";
- if(isW(b)){const w=d.wish||{},ln=(k,v)=>v?`<p>${k}：${E(v)}</p>`:"";openSheet(`${top0(d.done?"取来了":"等九九来取")}${ln("谁的",w.who)}${ln("什么时候的",w.range)}${ln("要什么",w.what)}${ln("备注",w.note)}${src}${d.reply?`<div class="up">🦊 ${E(d.reply)}</div>`:""}<p>${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 许的</p><div class="btns">${mine&&!d.done?`<button type="button" class="btn" data-wed="${b.id}">改一改</button>`:""}${rm}</div><div class="msg" role="status"></div>`);return}
+ if(isW(b)){const w=d.wish||{},ln=(k,v)=>v?`<p>${k}：${E(v)}</p>`:"";openSheet(`${top0(d.done?"取来了":"等九九来取")}${ln("谁的",w.who)}${ln("平台",w.where)}${ln("什么时候的",w.range)}${ln("要什么",w.what)}${ln("备注",w.note)}${src}${d.reply?`<div class="up">🦊 ${E(d.reply)}</div>`:""}<p>${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 许的</p><div class="btns">${mine&&!d.done?`<button type="button" class="btn" data-wed="${b.id}">改一改</button>`:""}${rm}</div><div class="msg" role="status"></div>`);return}
  openSheet(`${top0(E(b.title))}
   ${d.writer||d.cp?`<p>${[d.writer,d.cp].filter(Boolean).map(E).join(" · ")}</p>`:""}
   ${tagsOf(b).length?`<p>${tagsOf(b).map(t=>"#"+E(t)).join(" ")}</p>`:""}${src}<p>${E(FMT(d.fmt))}${d.n?` ${+d.n} 张`:""} · ${mb(d.size)} · ${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 放的</p>
