@@ -6,7 +6,7 @@ window.MaoShelf=(()=>{
 const MAX=50*1024*1024;
 const COLS=["#f28aac","#c79be0","#8fb8e6","#86c9a8","#f0b56c","#e88f82","#b79c84","#7f8fb8"];
 const V="vendor/";
-let alb=null,F={k:"all",by:"kind"},ft=[],X,el,books=[],sig="",ok=null,q="",on=false,sheet=null,busy=false,adding=null;
+let won=false,alb=null,F={k:"all",by:"kind"},ft=[],X,el,books=[],sig="",ok=null,q="",on=false,sheet=null,busy=false,adding=null;
 const $=s=>document.querySelector(s);
 const E=s=>X.esc(s);
 const D=b=>b&&b.data&&typeof b.data==="object"?b.data:{};
@@ -90,9 +90,12 @@ const css=document.createElement("style");css.textContent=`
 .ph .cv{aspect-ratio:1;border-radius:10px;background:var(--card);border:1px solid var(--line)}.ph .cv i{right:5px;bottom:5px;font-size:10px;padding:3px 6px}.ph .cv em{top:5px;left:5px}
 .ph .in{display:block;padding:4px 30px 0 2px;min-height:38px}.ph .in b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .ph .mo{position:absolute;right:-4px;bottom:0;width:36px;height:40px;border:0;background:transparent;color:var(--soft);font-size:16px}
-.ws{margin:0 0 20px;padding:12px 14px 4px;border:1.5px dashed var(--line);border-radius:16px;background:var(--card)}.ws h3{margin:0 0 4px;font-size:15px;color:var(--deep)}.ws h3 small{font-weight:400;color:var(--soft)}
-.ws button{display:flex;gap:10px;align-items:baseline;width:100%;min-height:44px;padding:9px 0;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-align:left;font-size:14px}
-.ws h3+button{border-top:0}.ws button span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.5}.ws button small{flex:none;color:var(--soft);font-size:12px}.ws button small.ok{color:var(--deep);font-weight:700}
+#sWhat{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:light-dark(#54303f,#f0dfe6);font:inherit;font-size:16px;line-height:1.6;resize:vertical}
+#wish{flex:1;padding:16px 12px 90px}.wh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.wh h3{flex:1;margin:0;font-size:16px;color:var(--deep)}.wh h3 small{font-weight:400;color:var(--soft)}.ws p{margin:4px 0 12px;color:var(--soft);font-size:14px}
+.ws button em{font-style:normal;color:#ff4d7d;font-size:12px;font-weight:700;margin-right:6px}
+.ws{margin:0 0 20px;padding:12px 14px 4px;border:1.5px dashed var(--line);border-radius:16px;background:var(--card)}
+.ws [data-bk]{display:flex;gap:10px;align-items:baseline;width:100%;min-height:44px;padding:9px 0;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-align:left;font-size:14px}
+.wh+[data-bk]{border-top:0}.ws [data-bk] span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.5}.ws [data-bk] small{flex:none;color:var(--soft);font-size:12px}.ws [data-bk] small.ok{color:var(--deep);font-weight:700}
 .wq{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}.wq button{border:1.5px solid var(--line);background:var(--bg);color:var(--deep);border-radius:999px;min-height:34px;padding:0 12px;font-size:13px}
 .cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-bottom:14px}
 .cd{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
@@ -122,14 +125,17 @@ document.head.appendChild(css);
 /* ---------- 架子 ---------- */
 async function refresh(){if(!X.me()||!X.room())return;
  try{const rows=await X.rest("books?select=*&order=id.asc&limit=1000"),s=JSON.stringify(rows);ok=true;
-  if(s!==sig){books=rows;sig=s;if(on)draw()}
+  if(s!==sig){books=rows;sig=s;if(on||won)draw()}
   else if(on&&!el.childElementCount)draw();
-  X.dot(books.some(isNew))}
+  dots()}
  catch(e){if(noTable(e))ok=false;else if(ok===null&&on)ok="net";if(on&&!books.length)draw()}}
 const seenKey=()=>"mao_bseen_"+X.me();
 /* 许愿：books 里的一行，data.wait=true；想要什么写在 data.wish，或者只有一个 data.link。九九办完写 data.reply、data.done */
 const isW=b=>!!(D(b).wait||D(b).wish),real=()=>books.filter(b=>!isW(b));
-const wishTxt=b=>{const w=D(b).wish||{};return [w.who,w.who||w.what?w.where:"",w.range,w.what].filter(x=>typeof x==="string"&&x).join(" · ")||w.note||linkOf(b)||"许了个愿"};
+const wishTxt=b=>{const w=D(b).wish||{};if(w.site)return w.what||"网页的愿望";return [w.who,w.who||w.what?w.where:"",w.range,w.what].filter(x=>typeof x==="string"&&x).join(" · ")||w.note||linkOf(b)||"许了个愿"};
+const siteW=b=>!!(D(b).wish&&D(b).wish.site),wk=()=>"mao_wseen_"+X.me(),wseen=()=>{try{const o=JSON.parse(X.store(wk())||"{}");return {id:+o.id||0,done:Array.isArray(o.done)?o.done:[]}}catch(e){return {id:0,done:[]}}};
+const wNew=b=>{const o=wseen();return isW(b)&&((b.author!==X.me()&&b.id>o.id&&!D(b).done)||(!!D(b).done&&!o.done.includes(b.id)))};
+const dots=()=>{X.dot(real().some(isNew));if(X.wdot)X.wdot(books.some(wNew))};
 const isNew=b=>b.author!==X.me()&&!prog(b,X.me())&&b.id>(+X.store(seenKey())||0);
 function spine(b){const d=D(b),p=pct(prog(b,X.me())),h=158+((b.id*7)%4)*9;
  return `<button type="button" class="bk${d.wait?" wait":""}" data-bk="${b.id}" style="height:${h}px;background-color:${COLS.includes(d.color)?d.color:COLS[b.id%COLS.length]}" aria-label="${E(b.title)}">${prog(b,X.me())?`<u style="height:${16+Math.round(p*.5)}px"></u>`:""}${isNew(b)?"<em>新</em>":""}<b>${E(b.title)}</b><i>${d.wait?"等取":E(FMT(d.fmt))}</i></button>`}
@@ -157,11 +163,13 @@ function cover(b){return cvs[b.id]||(cvs[b.id]=(async()=>{
 function covers(){if(cvIo)cvIo.disconnect();cvIo=new IntersectionObserver(es=>es.forEach(async x=>{if(!x.isIntersecting)return;cvIo.unobserve(x.target);for(const n of x.target.querySelectorAll("[data-cv]")){const b=books.find(y=>y.id===+n.dataset.cv);if(!b)continue;
   const c=await cover(b);if(!n.isConnected)return;const e=document.createElement(c.u?"img":"span");if(c.u){e.alt="";e.onload=()=>{if(e.naturalWidth>e.naturalHeight)e.style.objectFit="contain",e.style.objectPosition="center"};e.src=c.u}else{e.className="ex";e.textContent=c.t}n.replaceChildren(e)}}),{rootMargin:"300px"});
  el.querySelectorAll(".cd:not(.wait) .cv,.ph .cv").forEach(n=>cvIo.observe(n))}
-function pool(){const l=books.filter(isW).sort((a,b)=>!!D(a).done-!!D(b).done||b.id-a.id);if(!l.length||q.trim()||ft.length)return "";
- return `<div class="ws"><h3>许愿池 <small>${l.filter(b=>!D(b).done).length||""}</small></h3>${l.map(b=>`<button type="button" data-bk="${b.id}"><span>${E(wishTxt(b))}</span><small${D(b).done?' class="ok"':""}>${D(b).done?"取来了":E(X.NAME[b.author]||"")+" · 等九九"}</small></button>`).join("")}</div>`}
+function wrows(l){return l.sort((a,b)=>!!D(a).done-!!D(b).done||b.id-a.id).map(b=>`<button type="button" data-bk="${b.id}"><span>${wNew(b)?"<em>新</em>":""}${E(wishTxt(b))}</span><small${D(b).done?' class="ok"':""}>${D(b).done?(siteW(b)?"做好了":"取来了"):E(X.NAME[b.author]||"")+" · "+(D(b).doing?"在做":"等九九")}</small></button>`).join("")}
+function drawWish(){const w=X.wel;if(!w)return;if(ok!==true){w.innerHTML=`<div class="empty"><p>${ok===false?"书架还没通电，许愿也得等等。":ok==="net"?"网有点慢，还在试…":"翻愿望中…"}</p></div>`;return}
+ const all=books.filter(isW),box=(t,l,at,bt,em)=>`<div class="ws"><div class="wh"><h3>${t} <small>${l.filter(b=>!D(b).done).length||""}</small></h3><button type="button" class="btn main" ${at}>${bt}</button></div>${l.length?wrows(l):`<p>${em}</p>`}</div>`;
+ w.innerHTML=box("想看的文",all.filter(b=>!siteW(b)),"data-lk","许愿","想存谁的文，写下来，九九去取。")+box("网页想改的",all.filter(siteW),"data-ls","提一个","想加什么、哪里不顺手，都能提。")}
 function bars(at){const n=k=>real().filter(b=>k==="all"||kind(b)===k).length,bt=(a,v,on,t)=>`<button type="button" data-${a}="${E(v)}" aria-pressed="${on}">${t}</button>`;
  return `<div class="s-k">${[["all","全部"],...Object.entries(KN)].filter(([k])=>k==="all"||n(k)).map(([k,t])=>bt("fk",k,F.k===k,`${t} <small>${n(k)}</small>`)).join("")}<select data-bysel aria-label="怎么排">${Object.entries(BY).map(([k,v])=>`<option value="${k}"${F.by===k?" selected":""}>按${v[0]}</option>`).join("")}</select></div>${at.length?`<div class="s-t">${at.map(t=>bt("ft",t,ft.includes(t),"#"+E(t))).join("")}</div>`:""}`}
-function draw(){
+function draw(){if(won)drawWish();if(!on)return;
  if(alb!==null&&alList(alb).length){el.innerHTML=album();covers();return}alb=null;
  const sx=[...el.querySelectorAll(".s-t")].map(n=>n.scrollLeft);setTimeout(()=>el.querySelectorAll(".s-t").forEach((n,i)=>n.scrollLeft=sx[i]||0));
  const act=document.activeElement,foc=act&&act.id==="sq"?[act.selectionStart,act.selectionEnd]:null;
@@ -176,7 +184,7 @@ function draw(){
  else if(!l.length)body=`<div class="empty"><p>没找到</p></div>`;
  else{const g={},of=BY[F.by][1];l.forEach(b=>(g[of(b)]=g[of(b)]||[]).push(b));const ord=Object.values(KN),ks=Object.keys(g).sort((a,b)=>F.by==="kind"?ord.indexOf(a)-ord.indexOf(b):(a===NOW)-(b===NOW)||a.localeCompare(b,"zh"));
   body=ks.map(s=>`<div class="s-g"><h3>${E(s)} <small>${g[s].length}</small></h3>${(c=>c.length?`<div class="cds">${cards(c.reverse())}</div>`:"")(g[s].filter(isCard))}${(c=>c.length?`<div class="s-row">${c.map(spine).join("")}</div>`:"")(g[s].filter(b=>!isCard(b)))}</div>`).join("")}
- el.innerHTML=`${ok===true?`<div class="s-bar">${books.length?`<input id="sq" type="search" placeholder="搜书名、作者、标签" aria-label="搜书架" value="${E(q)}">`:""}<label class="btn main">放一本<input type="file" id="sf" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label><button type="button" class="btn" data-lk>许愿</button></div>${real().length?bars(at):""}${pool()}`:""}${body}`;
+ el.innerHTML=`${ok===true?`<div class="s-bar">${books.length?`<input id="sq" type="search" placeholder="搜书名、作者、标签" aria-label="搜书架" value="${E(q)}">`:""}<label class="btn main">放一本<input type="file" id="sf" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label><button type="button" class="btn" data-lk>许愿</button></div>${real().length?bars(at):""}`:""}${body}`;
  covers();
  if(foc){const i=$("#sq");if(i){i.focus({preventScroll:true});i.setSelectionRange(foc[0],foc[1])}}
 }
@@ -197,16 +205,24 @@ function linkSheet(b){const d=b?D(b):{},w=d.wish||{},ws=[...new Set(real().map(w
   <label class="fld">要什么<input id="wWhat" maxlength="60" value="${E(w.what||"")}" placeholder="比如 只要甜的长篇"></label>${wq("What",WQ.what)}
   <label class="fld">还有要说的，可以空着<input id="wNote" maxlength="200" value="${E(w.note||"")}" placeholder="比如 吐槽不要"></label>
   <div class="btns"><button type="button" class="btn main" data-lsave="${b?b.id:""}">${b?"改好了":"许愿"}</button></div><div class="msg" role="status"></div>`)}
+const WP=["碎碎念","书架","许愿","看书的时候","整个网页"];
+function siteSheet(b){const w=b?D(b).wish:{};
+ openSheet(`${top0(b?"改一改":"网页想改的")}<label class="fld">想要什么<textarea id="sWhat" maxlength="400" rows="4" placeholder="比如 想给回复也能贴贴纸">${E(w.what||"")}</textarea></label>
+  <label class="fld">在哪一块，可以空着<input id="wWhere" maxlength="20" value="${E(w.where||"")}"></label><div class="wq">${WP.map(t=>`<button type="button" data-wq="Where" data-v="${t}">${t}</button>`).join("")}</div>
+  <div class="btns"><button type="button" class="btn main" data-ssave="${b?b.id:""}">${b?"改好了":"提上去"}</button></div><div class="msg" role="status"></div>`)}
+async function putWish(old,title,data){busy=true;smsg("许着…");try{const o=await X.rest(old?`books?id=eq.${old.id}`:"books",{method:old?"PATCH":"POST",headers:JH,body:JSON.stringify(old?{title,data}:{author:X.me(),title,file_path:rnd()+".cbz",data})});
+  if(!Array.isArray(o)||!o[0])throw 0;books=old?books.map(x=>x.id===old.id?o[0]:x):books.concat(o[0]);sig="";busy=false;closeSheet();draw();if(!won&&X.go)X.go("wish")}catch(e){busy=false;smsg("没许上，等一下再试")}}
+function saveSite(id){const what=$("#sWhat").value.trim(),where=$("#wWhere").value.trim();if(!what){smsg("写一句想要什么");return}
+ const old=books.find(b=>b.id===+id);return putWish(old,what.replace(/\s+/g," ").slice(0,100),{...(old?D(old):{wait:true}),wish:{site:true,what,where}})}
 async function saveLink(id){const v=k=>$("#w"+k).value.trim(),w={who:v("Who"),where:v("Where"),range:v("Range"),what:v("What"),note:v("Note")},raw=$("#lU").value.trim(),m=/https?:\/\/[^\s\u3000-\u9fff，。；）】》"'<>]+/i.exec(raw),link=m?m[0]:"";
  if(raw&&!link||link.length>600){smsg("链接没认出来");return}if(!w.where&&link)w.where=/weibo\.|t\.cn\//i.test(link)?"微博":/xiaohongshu|xhslink/i.test(link)?"小红书":/archiveofourown|ao3\.org/i.test(link)?"AO3":"";
  if(!link&&!w.who&&!w.what&&!w.note){smsg("写一样就行，想要谁的或者要什么");return}
  const old=books.find(b=>b.id===+id);if(!old&&link&&real().some(b=>linkOf(b)===link)){smsg("这条已经在架子上了");return}
  const data={...(old?D(old):{fmt:"cbz",wait:true}),link,wish:w},title=([w.who,w.where,w.range,w.what].filter(Boolean).join(" · ")||w.note||"一条链接").slice(0,100);
- busy=true;smsg("许着…");try{const o=await X.rest(old?`books?id=eq.${old.id}`:"books",{method:old?"PATCH":"POST",headers:JH,body:JSON.stringify(old?{title,data}:{author:X.me(),title,file_path:rnd()+".cbz",data})});
-  if(!Array.isArray(o)||!o[0])throw 0;books=old?books.map(x=>x.id===old.id?o[0]:x):books.concat(o[0]);sig="";busy=false;closeSheet();draw()}catch(e){busy=false;smsg("没许上，等一下再试")}}
+ return putWish(old,title,data)}
 function bookSheet(b){const d=D(b),bar=w=>{const p=prog(b,w);return `<div>${E(X.NAME[w])}</div><span><i style="width:${pct(p)}%"></i></span><div>${p?pct(p)+"%":"还没翻"}</div>`};
  const mine=b.author===X.me(),t=new Date(b.created_at),lk=linkOf(b),src=lk?`<p><a class="src" href="${E(lk)}" target="_blank" rel="noopener noreferrer">${isW(b)?E(lk):"原帖"}</a></p>`:"",rm=mine?`<button type="button" class="btn" data-rm="${b.id}">拿下来</button>`:"";
- if(isW(b)){const w=d.wish||{},ln=(k,v)=>v?`<p>${k}：${E(v)}</p>`:"";openSheet(`${top0(d.done?"取来了":"等九九来取")}${ln("谁的",w.who)}${ln("平台",w.where)}${ln("什么时候的",w.range)}${ln("要什么",w.what)}${ln("备注",w.note)}${src}${d.reply?`<div class="up">🦊 ${E(d.reply)}</div>`:""}<p>${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 许的</p><div class="btns">${mine&&!d.done?`<button type="button" class="btn" data-wed="${b.id}">改一改</button>`:""}${rm}</div><div class="msg" role="status"></div>`);return}
+ if(isW(b)){const w=d.wish||{},ln=(k,v)=>v?`<p>${k}：${E(v)}</p>`:"";openSheet(`${top0(w.site?(d.done?"做好了":d.doing?"九九在做":"等九九来做"):d.done?"取来了":"等九九来取")}${w.site?`<p style="white-space:pre-wrap;overflow-wrap:anywhere">${E(w.what||"")}</p>${ln("在哪一块",w.where)}`:""}${w.site?"":ln("谁的",w.who)}${w.site?"":ln("平台",w.where)+ln("什么时候的",w.range)+ln("要什么",w.what)}${ln("备注",w.note)}${src}${d.reply?`<div class="up">🦊 ${E(d.reply)}</div>`:""}<p>${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 许的</p><div class="btns">${mine&&!d.done?`<button type="button" class="btn" data-wed="${b.id}">改一改</button>`:""}${rm}</div><div class="msg" role="status"></div>`);return}
  openSheet(`${top0(E(b.title))}
   ${d.writer||d.cp?`<p>${[d.writer,d.cp].filter(Boolean).map(E).join(" · ")}</p>`:""}
   ${tagsOf(b).length?`<p>${tagsOf(b).map(t=>"#"+E(t)).join(" ")}</p>`:""}${src}<p>${E(FMT(d.fmt))}${d.n?` ${+d.n} 张`:""} · ${mb(d.size)} · ${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 放的</p>
@@ -471,7 +487,8 @@ async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${
  const ar=t.closest("[data-arm]");if(ar){adding.cp=$("#aC").value;adding.tg=$("#eG").value;const o=adding;adding=Object.assign(o.filter((_,i)=>i!==+ar.dataset.arm),{cp:o.cp,tg:o.tg});if(adding.length)addSheet();else closeSheet();return}
  const lsv=t.closest("[data-lsave]");if(lsv){saveLink(lsv.dataset.lsave);return}
  const wq=t.closest("[data-wq]");if(wq){$("#w"+wq.dataset.wq).value=wq.dataset.v;return}
- if((m=by("wed"))&&m[1]){linkSheet(m[1]);return}
+ if((m=by("wed"))&&m[1]){(siteW(m[1])?siteSheet:linkSheet)(m[1]);return}
+ const ss=t.closest("[data-ssave]");if(ss){saveSite(ss.dataset.ssave);return}
  if(t.closest("[data-aup]")){uploadAll();return}
  if((m=by("read"))&&m[1]){read(m[1]);return}
  if((m=by("edit"))&&m[1]){editSheet(m[1]);return}
@@ -481,7 +498,7 @@ async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${
  if((m=by("dl"))&&m[1]){const b=m[1];busy=true;smsg("拿书中…");try{const buf=await getFile(b,p=>smsg(`拿书中 ${p}%`)),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:MIME[D(b).fmt]||"application/octet-stream"}));a.download=b.title.replace(/[\\/:*?"<>|]/g," ").trim()+"."+(D(b).fmt||"txt");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);smsg("好了，在下载里")}catch(err){smsg("没拿到，网好一点再来")}busy=false;return}
  if((m=by("rm"))&&m[1]){const [x,b]=m;if(!x.classList.contains("arm")){x.classList.add("arm");x.textContent="两个人都会看不到，再点一下";setTimeout(()=>{if(x.isConnected){x.classList.remove("arm");x.textContent="拿下来"}},3500);return}
   busy=true;smsg("拿下来…");try{await X.rest(`books?id=eq.${b.id}`,{method:"DELETE"});await dropFile(b.file_path);if(D(b).fmt==="cbz")dropFile(b.file_path+".t.jpg");try{(await caches.open("mao-books")).delete(CK(b.file_path))}catch(e){}books=books.filter(y=>y.id!==b.id);sig="";busy=false;closeSheet();draw()}catch(err){busy=false;smsg("没拿下来，等一下再试")}}}
-function init(x){X=x;el=x.el;try{const o=JSON.parse(x.store("mao_shv")||"{}");if(BY[o.by])F.by=o.by;if(KN[o.k])F.k=o.k}catch(e){}
+function init(x){X=x;el=x.el;if(x.wel)x.wel.addEventListener("click",e=>{if(busy)return;if(e.target.closest("[data-lk]")){linkSheet();return}if(e.target.closest("[data-ls]")){siteSheet();return}const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});try{const o=JSON.parse(x.store("mao_shv")||"{}");if(BY[o.by])F.by=o.by;if(KN[o.k])F.k=o.k}catch(e){}
  el.addEventListener("click",e=>{if(e.target.closest("[data-lk]")){if(!busy)linkSheet();return}const fb=e.target.closest("[data-fk],[data-ft]");if(fb){const v=fb.dataset;if(v.fk)F.k=v.fk;else ft=ft.includes(v.ft)?ft.filter(t=>t!==v.ft):[...ft,v.ft];x.store("mao_shv",JSON.stringify(F));draw();return}const al=e.target.closest("[data-al]");if(al){alY=scrollY;alb=al.dataset.al;history.pushState({mao:"al"},"");draw();scrollTo(0,0);return}if(e.target.closest("[data-alx]")){history.back();return}const op=e.target.closest("[data-op]");if(op){const o=books.find(y=>y.id===+op.dataset.op);if(o)read(o);return}const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});
  el.addEventListener("input",e=>{if(e.target.id==="sq"&&!e.isComposing){q=e.target.value;draw()}});
  el.addEventListener("compositionend",e=>{if(e.target.id==="sq"){q=e.target.value;draw()}});
@@ -489,6 +506,7 @@ function init(x){X=x;el=x.el;try{const o=JSON.parse(x.store("mao_shv")||"{}");if
  document.addEventListener("input",e=>{if(!adding)return;const t=e.target;if(t.dataset.at!==undefined)adding[+t.dataset.at].t=t.value;if(t.dataset.aw!==undefined)adding[+t.dataset.aw].w=t.value});
  el.addEventListener("dragover",e=>e.preventDefault());el.addEventListener("drop",e=>{e.preventDefault();pick([...e.dataTransfer.files])})}
 return {init,refresh,hide(){on=false;alb=null},
- show(){on=true;draw();refresh().then(()=>{const m=Math.max(0,...books.map(b=>b.id));setTimeout(()=>{if(on){X.store(seenKey(),String(m));X.dot(false)}},1500)})},
- leave(){on=false;alb=null;closeRd();if(sheet){busy=false;closeSheet()}books=[];sig="";ok=null;q="";if(el)el.innerHTML=""}};
+ show(){on=true;draw();refresh().then(()=>{const m=Math.max(0,...real().map(b=>b.id));setTimeout(()=>{if(on){X.store(seenKey(),String(m));X.dot(false)}},1500)})},
+ hideWish(){won=false},showWish(){won=true;drawWish();refresh().then(()=>{setTimeout(()=>{if(won&&ok===true){const l=books.filter(isW);X.store(wk(),JSON.stringify({id:Math.max(0,...l.map(b=>b.id)),done:l.filter(b=>D(b).done).map(b=>b.id)}));dots()}},1500)})},
+ leave(){won=false;if(X.wel)X.wel.innerHTML="";on=false;alb=null;closeRd();if(sheet){busy=false;closeSheet()}books=[];sig="";ok=null;q="";if(el)el.innerHTML=""}};
 })();

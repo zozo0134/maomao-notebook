@@ -81,7 +81,7 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 .icorow input{width:84px;margin:0;text-align:center;font-size:22px;border:1.5px solid var(--line);border-radius:14px;min-height:48px;background:var(--bg)}
 .icorow img{width:48px;height:48px;object-fit:contain}
 </style>
-<nav id="tabs" role="tablist" hidden><button type="button" role="tab" data-tab="notes" aria-selected="true">碎碎念</button><button type="button" role="tab" data-tab="shelf" aria-selected="false">书架</button></nav>
+<nav id="tabs" role="tablist" hidden><button type="button" role="tab" data-tab="notes" aria-selected="true">碎碎念</button><button type="button" role="tab" data-tab="shelf" aria-selected="false">书架</button><button type="button" role="tab" data-tab="wish" aria-selected="false">许愿</button></nav>
 <style>
 #gate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 20px 60px;text-align:center}
 #gate svg{width:min(52vw,220px);height:auto;animation:bob 3s ease-in-out infinite}
@@ -261,6 +261,7 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
  <div id="list"></div>
 </main>
 <section id="shelf" hidden></section>
+<section id="wish" hidden></section>
 <div id="recb" hidden><i class="dot"></i><span id="rect">0:00</span><button type="button" id="rcancel">不要了</button><button type="button" id="rprev">先试听</button><button type="button" class="ok" id="rsend">直接发</button></div>
 </div>
 
@@ -301,7 +302,7 @@ header .who{margin-left:auto;font-size:13px;border:1.5px solid var(--line);backg
 </g></defs></svg>
 
 
-<script src="shelf.js?v=0102j"></script>
+<script src="shelf.js?v=0102k"></script>
 <script>
 {
 const U="https://kevbkjklftmdbgkvxzmh.supabase.co",K="sb_publishable_rFe7k_swVaENVjzAzcRW_A_dAtuLIM8";
@@ -371,7 +372,7 @@ function initBaseSeen(){
 }
 
 /* ---------- 进门 ---------- */
-function showGate(msg){gate.hidden=false;main.hidden=who.hidden=$("tabs").hidden=$("shelf").hidden=true;MaoShelf.leave();$("gerr").textContent=msg||"";$("code").value=room||""}
+function showGate(msg){gate.hidden=false;main.hidden=who.hidden=$("tabs").hidden=$("shelf").hidden=$("wish").hidden=true;MaoShelf.leave();$("gerr").textContent=msg||"";$("code").value=room||""}
 gate.addEventListener("click",async e=>{const b=e.target.closest("button[data-me]");if(!b)return;const c=$("code").value.trim();if(!c){$("gerr").textContent="暗号还没填";return}
  $("gerr").textContent="对暗号中…";room=c;
  try{const ok=await rest("rpc/room_ok",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
@@ -381,11 +382,11 @@ $("code").addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()})
 who.addEventListener("click",()=>{if(who.dataset.armed){store("mao_me",null);clearInterval(poll);notes=[];lastId=0;lastDataSig="";lastArchSig="";list.innerHTML="";unreadBar.hidden=true;delete who.dataset.armed;showGate();return}
  who.dataset.armed=1;who.textContent="再点一下换人";setTimeout(()=>{delete who.dataset.armed;if(me)who.textContent=`我是 ${NAME[me]}`},3000)});
 let tab="notes";
-function setTab(t){tab=t==="shelf"?"shelf":"notes";main.hidden=tab!=="notes";$("shelf").hidden=tab!=="shelf";
+function setTab(t){tab=t==="shelf"||t==="wish"?t:"notes";main.hidden=tab!=="notes";$("shelf").hidden=tab!=="shelf";$("wish").hidden=tab!=="wish";
  $("tabs").querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
- if(tab==="shelf")MaoShelf.show();else MaoShelf.hide()}
+ if(tab==="shelf")MaoShelf.show();else MaoShelf.hide();if(tab==="wish")MaoShelf.showWish();else MaoShelf.hideWish()}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;if(b.dataset.tab!==tab)window.scrollTo(0,0);setTab(b.dataset.tab)});
-MaoShelf.init({U,K,NAME,esc,rest,store,el:$("shelf"),room:()=>room,me:()=>me,dot:on=>$("tabs").querySelector("[data-tab=shelf]").classList.toggle("dot",on)});
+MaoShelf.init({U,K,NAME,esc,rest,store,el:$("shelf"),wel:$("wish"),go:t=>{setTab(t);window.scrollTo(0,0)},wdot:on=>$("tabs").querySelector("[data-tab=wish]").classList.toggle("dot",on),room:()=>room,me:()=>me,dot:on=>$("tabs").querySelector("[data-tab=shelf]").classList.toggle("dot",on)});
 function enter(){gate.hidden=true;who.hidden=$("tabs").hidden=false;setTab("notes");loadStk();MaoShelf.refresh();who.textContent=`我是 ${NAME[me]}`;
  loadLocalRead();initBaseSeen();unreadCursor=0;
  if(me==="b"&&!store("mao_hi"))$("hi").hidden=false;
