@@ -190,7 +190,7 @@ const smsg=t=>{const m=sheet&&sheet.querySelector(".msg");if(m)m.textContent=t};
 const top0=t=>`<div class="sh-top"><h3>${t}</h3><button type="button" class="x" data-sx aria-label="关上">✕</button></div>`;
 const WQ={where:["微博","小红书"],range:["现在能看到的全部","最近半年","最近一个月"],what:["全都要","长篇","短打","图文"]};
 function linkSheet(b){const d=b?D(b):{},w=d.wish||{},ws=[...new Set(real().map(wOf).filter(Boolean))].slice(0,8),wq=(k,l)=>l.length?`<div class="wq">${l.map(t=>`<button type="button" data-wq="${k}" data-v="${E(t)}">${E(k==="Who"?alName(t).replace(/ 的相册$/,""):t)}</button>`).join("")}</div>`:"";
- openSheet(`${top0(b?"改愿望":"许个愿")}<label class="fld">想要谁的<input id="wWho" maxlength="60" value="${E(w.who||"")}" placeholder="作者的名字"></label>${wq("Who",ws)}
+ openSheet(`${top0(b?"改愿望":"许个愿")}<p>都是选填，写一样就能许。写得细，九九取得准。</p><label class="fld">想要谁的<input id="wWho" maxlength="60" value="${E(w.who||"")}" placeholder="作者的名字"></label>${wq("Who",ws)}
   <label class="fld">在哪个平台<input id="wWhere" maxlength="20" value="${E(w.where||"")}" placeholder="别的平台就自己写"></label>${wq("Where",WQ.where)}
   <label class="fld">链接，主页或者某一条都行<input id="lU" maxlength="2000" value="${E(d.link||"")}" placeholder="贴了就不怕重名找错人"></label>
   <label class="fld">什么时候的<input id="wRange" maxlength="40" value="${E(w.range||"")}" placeholder="比如 去年十月到现在"></label>${wq("Range",WQ.range)}
