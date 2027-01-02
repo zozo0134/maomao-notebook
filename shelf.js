@@ -3,7 +3,7 @@
    丢进来的链接先占一行（data.wait=true，file_path 已经定好），九九取完图传到那个 file_path 再把 wait 去掉；进度各记各的（prog_a / prog_b）。 */
 window.MaoShelf=(()=>{
 "use strict";
-const MAX=50*1024*1024,NOSH="还没分格";
+const MAX=50*1024*1024;
 const COLS=["#f28aac","#c79be0","#8fb8e6","#86c9a8","#f0b56c","#e88f82","#b79c84","#7f8fb8"];
 const V="vendor/";
 let alb=null,F={k:"all",by:"kind"},ft=[],X,el,books=[],sig="",ok=null,q="",on=false,sheet=null,busy=false,adding=null;
@@ -18,13 +18,12 @@ const kind=b=>!isCard(b)?"long":D(b).fmt==="cbz"?"pic":"short";
 const tagsOf=b=>Array.isArray(D(b).tags)?D(b).tags.filter(t=>typeof t==="string"&&t):[];
 const cutTags=v=>[...new Set(String(v||"").split(/[\s,，、;；#＃]+/).map(t=>t.trim().slice(0,12)).filter(Boolean))].slice(0,8);
 const allTags=()=>{const c={};books.forEach(b=>tagsOf(b).forEach(t=>c[t]=(c[t]||0)+1));return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b,"zh"))};
-const NOW="没写作者",BY={kind:["类型",b=>KN[kind(b)]],writer:["作者",b=>String(D(b).writer||"").trim()||NOW],shelf:["格子",b=>shelfOf(b)]};
+const NOW="没写作者",BY={kind:["类型",b=>KN[kind(b)]],writer:["作者",b=>String(D(b).writer||"").trim()||NOW]};
 const tagFld=v=>{const l=allTags().slice(0,20);return `<label class="fld">标签，空格隔开<input id="eG" maxlength="120" value="${E(v||"")}" placeholder="比如 甜 现代 日常"></label>${l.length?`<div class="chips">${l.map(t=>`<button type="button" data-tg="${E(t)}">#${E(t)}</button>`).join("")}</div>`:""}`};
 const isCard=b=>{const d=D(b);return d.wait||(d.look?d.look==="card":d.fmt==="cbz"||(d.fmt==="txt"&&+d.size>0&&+d.size<=60000))};
 const linkOf=b=>/^https?:\/\//i.test(D(b).link||"")?D(b).link:"";
 const pct=p=>p?Math.max(0,Math.min(100,Math.round(+p.p||0))):0;
 const mb=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round((+n||0)/1024))+" KB";
-const shelfOf=b=>String(D(b).shelf||"").trim()||NOSH;
 const noTable=e=>/PGRST205|42P01/.test(e&&e.message||"");
 const JH={"Content-Type":"application/json",Prefer:"return=representation"};
 
@@ -125,7 +124,6 @@ async function refresh(){if(!X.me()||!X.room())return;
  catch(e){if(noTable(e))ok=false;else if(ok===null&&on)ok="net";if(on&&!books.length)draw()}}
 const seenKey=()=>"mao_bseen_"+X.me();
 const isNew=b=>!D(b).wait&&b.author!==X.me()&&!prog(b,X.me())&&b.id>(+X.store(seenKey())||0);
-const shelves=()=>[...new Set(books.map(shelfOf))].sort((a,b)=>(a===NOSH)-(b===NOSH)||a.localeCompare(b,"zh"));
 function spine(b){const d=D(b),p=pct(prog(b,X.me())),h=158+((b.id*7)%4)*9;
  return `<button type="button" class="bk${d.wait?" wait":""}" data-bk="${b.id}" style="height:${h}px;background-color:${COLS.includes(d.color)?d.color:COLS[b.id%COLS.length]}" aria-label="${E(b.title)}">${prog(b,X.me())?`<u style="height:${16+Math.round(p*.5)}px"></u>`:""}${isNew(b)?"<em>新</em>":""}<b>${E(b.title)}</b><i>${d.wait?"等取":E(FMT(d.fmt))}</i></button>`}
 function card(b){const d=D(b),p=prog(b,X.me());
@@ -160,7 +158,7 @@ function draw(){
  const sx=[...el.querySelectorAll(".s-t")].map(n=>n.scrollLeft);setTimeout(()=>el.querySelectorAll(".s-t").forEach((n,i)=>n.scrollLeft=sx[i]||0));
  const act=document.activeElement,foc=act&&act.id==="sq"?[act.selectionStart,act.selectionEnd]:null;
  const at=allTags();ft=ft.filter(t=>at.includes(t));if(F.k!=="all"&&!books.some(b=>kind(b)===F.k))F.k="all";
- const ws=q.trim().toLowerCase().split(/\s+/).filter(Boolean),hay=b=>[b.title,D(b).writer,D(b).cp,D(b).shelf,KN[kind(b)],...tagsOf(b).map(t=>"#"+t)].join(" ").toLowerCase();
+ const ws=q.trim().toLowerCase().split(/\s+/).filter(Boolean),hay=b=>[b.title,D(b).writer,D(b).cp,KN[kind(b)],...tagsOf(b).map(t=>"#"+t)].join(" ").toLowerCase();
  const l=books.filter(b=>(F.k==="all"||kind(b)===F.k)&&ft.every(t=>tagsOf(b).includes(t))&&ws.every(w=>hay(b).includes(w)));
  let body;
  if(ok===false)body=`<div class="empty"><p>书架搭好了，还没通电。<br>等 zozo 在后台跑完那一步，就能往上放了。</p></div>`;
@@ -168,7 +166,7 @@ function draw(){
  else if(ok===null)body=`<div class="empty"><p>翻书架中…</p></div>`;
  else if(!books.length)body=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>架子还空着喵。txt、epub、pdf、一组图都能放，微博丢链接就行。</p></div>`;
  else if(!l.length)body=`<div class="empty"><p>没找到</p></div>`;
- else{const g={},of=BY[F.by][1];l.forEach(b=>(g[of(b)]=g[of(b)]||[]).push(b));const ord=Object.values(KN),ks=Object.keys(g).sort((a,b)=>F.by==="kind"?ord.indexOf(a)-ord.indexOf(b):[NOW,NOSH].includes(a)-[NOW,NOSH].includes(b)||a.localeCompare(b,"zh"));
+ else{const g={},of=BY[F.by][1];l.forEach(b=>(g[of(b)]=g[of(b)]||[]).push(b));const ord=Object.values(KN),ks=Object.keys(g).sort((a,b)=>F.by==="kind"?ord.indexOf(a)-ord.indexOf(b):(a===NOW)-(b===NOW)||a.localeCompare(b,"zh"));
   body=ks.map(s=>`<div class="s-g"><h3>${E(s)} <small>${g[s].length}</small></h3>${(c=>c.length?`<div class="cds">${cards(c.reverse())}</div>`:"")(g[s].filter(isCard))}${(c=>c.length?`<div class="s-row">${c.map(spine).join("")}</div>`:"")(g[s].filter(b=>!isCard(b)))}</div>`).join("")}
  el.innerHTML=`${ok===true?`<div class="s-bar">${books.length?`<input id="sq" type="search" placeholder="搜书名、作者、标签" aria-label="搜书架" value="${E(q)}">`:""}<label class="btn main">放一本<input type="file" id="sf" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label><button type="button" class="btn" data-lk>丢链接</button></div>${books.length?bars(at):""}`:""}${body}`;
  covers();
@@ -181,15 +179,13 @@ function openSheet(html){if(!sheet){sheet=document.createElement("div");sheet.cl
  sheet.innerHTML=`<div class="sheet" role="dialog">${html}</div>`;sheet.hidden=false;document.body.style.overflow="hidden"}
 function closeSheet(){if(!sheet||sheet.hidden||busy)return;sheet.hidden=true;sheet.innerHTML="";adding=null;document.body.style.overflow=""}
 const smsg=t=>{const m=sheet&&sheet.querySelector(".msg");if(m)m.textContent=t};
-const chips=()=>{const l=shelves().filter(s=>s!==NOSH);return l.length?`<div class="chips">${l.map(s=>`<button type="button" data-chip="${E(s)}">${E(s)}</button>`).join("")}</div>`:""};
 const top0=t=>`<div class="sh-top"><h3>${t}</h3><button type="button" class="x" data-sx aria-label="关上">✕</button></div>`;
 function linkSheet(){openSheet(`${top0("丢个链接")}<label class="fld">微博复制的链接，整段贴进来也行<input id="lU" maxlength="2000" placeholder="https://weibo.com/…"></label>
-  <label class="fld">放哪一格，可以空着<input id="eS" maxlength="16"></label>${chips()}${tagFld("")}<p>先占个位，等九九来取。</p>
+  ${tagFld("")}<p>先占个位，等九九来取。</p>
   <div class="btns"><button type="button" class="btn main" data-lsave>丢进去</button></div><div class="msg" role="status"></div>`)}
-async function saveLink(){const m=/https?:\/\/[^\s\u3000-\u9fff，。；）】》"'<>]+/i.exec($("#lU").value),sh=$("#eS").value.trim();
- if(!m||m[0].length>600){smsg("没找到链接");return}const link=m[0];
+async function saveLink(){const m=/https?:\/\/[^\s\u3000-\u9fff，。；）】》"'<>]+/i.exec($("#lU").value); if(!m||m[0].length>600){smsg("没找到链接");return}const link=m[0];
  if(books.some(b=>linkOf(b)===link)){smsg("这条已经在架子上了");return}
- busy=true;smsg("丢着…");try{const o=await X.rest("books",{method:"POST",headers:JH,body:JSON.stringify({author:X.me(),title:"等九九来取",file_path:rnd()+".cbz",data:{fmt:"cbz",wait:true,link,shelf:sh,tags:cutTags($("#eG").value)}})});
+ busy=true;smsg("丢着…");try{const o=await X.rest("books",{method:"POST",headers:JH,body:JSON.stringify({author:X.me(),title:"等九九来取",file_path:rnd()+".cbz",data:{fmt:"cbz",wait:true,link,tags:cutTags($("#eG").value)}})});
   if(!Array.isArray(o)||!o[0])throw 0;books=books.concat(o[0]);sig="";busy=false;closeSheet();draw()}catch(e){busy=false;smsg("没丢进去，等一下再试")}}
 function bookSheet(b){const d=D(b),bar=w=>{const p=prog(b,w);return `<div>${E(X.NAME[w])}</div><span><i style="width:${pct(p)}%"></i></span><div>${p?pct(p)+"%":"还没翻"}</div>`};
  const mine=b.author===X.me(),t=new Date(b.created_at),lk=linkOf(b),src=lk?`<p><a class="src" href="${E(lk)}" target="_blank" rel="noopener noreferrer">${d.wait?E(lk):"原帖"}</a></p>`:"",rm=mine?`<button type="button" class="btn" data-rm="${b.id}">拿下来</button>`:"";
@@ -203,7 +199,7 @@ function bookSheet(b){const d=D(b),bar=w=>{const p=prog(b,w);return `<div>${E(X.
 function editSheet(b){const d=D(b),cur=COLS.includes(d.color)?d.color:COLS[b.id%COLS.length];
  openSheet(`${top0("改信息")}<label class="fld">书名<input id="eT" maxlength="100" value="${E(b.title)}"></label>
   <div class="row2"><label class="fld">作者<input id="eW" maxlength="40" value="${E(d.writer||"")}"></label><label class="fld">CP<input id="eC" maxlength="40" value="${E(d.cp||"")}"></label></div>
-  <label class="fld">放哪一格<input id="eS" maxlength="16" value="${E(d.shelf||"")}" placeholder="没有就写个新的"></label>${chips()}${tagFld(tagsOf(b).join(" "))}
+  ${tagFld(tagsOf(b).join(" "))}
   <div class="fld">归到</div><div class="chips" id="eL">${[["card",d.fmt==="cbz"?"图文":"短篇"],["book","长篇"]].map(([k,n])=>`<button type="button" data-look="${k}" aria-pressed="${(k==="card")===isCard(b)}">${n}</button>`).join("")}</div>
   <div class="fld">书脊颜色</div><div class="sw">${COLS.map((c,i)=>`<button type="button" data-ec="${c}" class="${c===cur?"on":""}" style="background:${c}" aria-label="颜色 ${i+1}"></button>`).join("")}</div>
   <div class="btns"><button type="button" class="btn main" data-esave="${b.id}">改好了</button></div><div class="msg" role="status"></div>`)}
@@ -234,7 +230,7 @@ async function packPics(ps){if(!window.fflate)await loadJs(V+"fflate.js");const 
 function addSheet(){const good=adding.filter(a=>!a.bad&&!a.done).length;
  openSheet(`${top0("放到书架上")}
   ${adding.map((a,i)=>`<div class="up"><div class="upt"><small class="${a.bad?"bad":""}">${E(a.f.name)}　${a.bad?E(a.bad):mb(a.f.size)}</small><button type="button" data-arm="${i}" aria-label="不放这本">✕</button></div>${a.bad?"":`<div class="row2"><input data-at="${i}" maxlength="100" value="${E(a.t)}" placeholder="书名" aria-label="书名"><input data-aw="${i}" maxlength="40" value="${E(a.w)}" placeholder="作者" aria-label="作者" style="flex:.6"></div>`}</div>`).join("")}
-  <div class="row2"><label class="fld">CP，可以空着<input id="aC" maxlength="40" value="${E(adding.cp||"")}"></label><label class="fld">放哪一格<input id="eS" maxlength="16" value="${E(adding.sh||"")}" placeholder="没有就写个新的"></label></div>${chips()}${tagFld(adding.tg)}
+  <div class="row2"><label class="fld">CP，可以空着<input id="aC" maxlength="40" value="${E(adding.cp||"")}"></label></div>${tagFld(adding.tg)}
   <div class="btns"><button type="button" class="btn main" data-aup${good?"":" disabled"}>放上去${good>1?` ${good} 本`:""}</button></div><div class="msg" role="status"></div>`)}
 const FU=p=>`${X.U}/storage/v1/object/${p}`;
 const FH=()=>({apikey:X.K,"x-room":X.room()||""});
@@ -246,19 +242,19 @@ function put(name,f,fmt,cb){return new Promise((yes,no)=>{const r=new XMLHttpReq
  r.onload=()=>r.status<300?yes():no(new Error("upload "+r.status+" "+r.responseText.slice(0,80)));r.onerror=()=>no(new Error("net"));r.send(f)})}
 const dropFile=p=>fetch(FU("books/"+p),{method:"DELETE",headers:FH()}).catch(()=>{});
 async function uploadAll(){
- const cp=$("#aC").value.trim(),sh=$("#eS").value.trim();adding.cp=cp;adding.sh=sh;const tg=adding.tg=$("#eG").value,tags=cutTags(tg);
+ const cp=$("#aC").value.trim();adding.cp=cp;const tg=adding.tg=$("#eG").value,tags=cutTags(tg);
  const l=adding.filter(a=>!a.bad&&!a.done);if(!l.length)return;busy=true;sheet.querySelectorAll("button,input").forEach(x=>x.disabled=true);
  let fail="";
  for(let i=0;i<l.length;i++){const a=l[i],nm=rnd()+"."+a.fmt;
   const say=p=>smsg(`${l.length>1?`${i+1}/${l.length} `:""}《${a.t}》${p}%`);
   try{say(0);await put(nm,a.f,a.fmt,say);
-   try{const out=await X.rest("books",{method:"POST",headers:JH,body:JSON.stringify({author:X.me(),title:(a.t.trim()||"没名字").slice(0,100),file_path:nm,data:{writer:a.w.trim(),cp,shelf:sh,tags,fmt:a.fmt,size:a.f.size,...(a.n?{n:a.n}:{})}})});
+   try{const out=await X.rest("books",{method:"POST",headers:JH,body:JSON.stringify({author:X.me(),title:(a.t.trim()||"没名字").slice(0,100),file_path:nm,data:{writer:a.w.trim(),cp,tags,fmt:a.fmt,size:a.f.size,...(a.n?{n:a.n}:{})}})});
     if(!Array.isArray(out)||!out[0])throw new Error("not saved");books=books.concat(out[0]);sig="";a.done=true}
    catch(e){dropFile(nm);throw e}}
   catch(e){fail=e.message;break}}
  busy=false;draw();
  if(!fail){closeSheet();return}
- adding=Object.assign(adding.filter(a=>!a.done),{cp,sh,tg});addSheet();smsg(/413/.test(fail)?"文件太大，放不进去":"没放上去，网不好的话再点一次")}
+ adding=Object.assign(adding.filter(a=>!a.done),{cp,tg});addSheet();smsg(/413/.test(fail)?"文件太大，放不进去":"没放上去，网不好的话再点一次")}
 
 /* ---------- 取书（看过的存在这台设备上，不重复下载） ---------- */
 const CK=p=>location.origin+location.pathname.replace(/[^/]*$/,"")+"__book/"+p;
@@ -452,17 +448,16 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(R)closeRd();else
 /* ---------- 点来点去 ---------- */
 async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${n}]`);return x?[x,books.find(b=>b.id===+x.dataset[n])]:null};
  if(t===sheet||t.closest("[data-sx]")){closeSheet();return}if(busy)return;let m;
- const ch=t.closest("[data-chip]");if(ch){$("#eS").value=ch.dataset.chip;if(adding)adding.sh=ch.dataset.chip;return}
  const tg=t.closest("[data-tg]");if(tg){const i=$("#eG"),l=cutTags(i.value),v=tg.dataset.tg;i.value=(l.includes(v)?l.filter(x=>x!==v):[...l,v]).join(" ");return}
  const lo=t.closest("[data-look]");if(lo){sheet.querySelectorAll("[data-look]").forEach(x=>x.setAttribute("aria-pressed",x===lo));return}
  const ec=t.closest("[data-ec]");if(ec){sheet.querySelectorAll("[data-ec]").forEach(x=>x.classList.toggle("on",x===ec));return}
- const ar=t.closest("[data-arm]");if(ar){adding.cp=$("#aC").value;adding.sh=$("#eS").value;adding.tg=$("#eG").value;const o=adding;adding=Object.assign(o.filter((_,i)=>i!==+ar.dataset.arm),{cp:o.cp,sh:o.sh,tg:o.tg});if(adding.length)addSheet();else closeSheet();return}
+ const ar=t.closest("[data-arm]");if(ar){adding.cp=$("#aC").value;adding.tg=$("#eG").value;const o=adding;adding=Object.assign(o.filter((_,i)=>i!==+ar.dataset.arm),{cp:o.cp,tg:o.tg});if(adding.length)addSheet();else closeSheet();return}
  if(t.closest("[data-lsave]")){saveLink();return}
  if(t.closest("[data-aup]")){uploadAll();return}
  if((m=by("read"))&&m[1]){read(m[1]);return}
  if((m=by("edit"))&&m[1]){editSheet(m[1]);return}
  if((m=by("esave"))&&m[1]){const b=m[1],title=$("#eT").value.trim();if(!title){smsg("书名不能空着");return}
-  const c=sheet.querySelector("[data-ec].on"),data={...D(b),writer:$("#eW").value.trim(),cp:$("#eC").value.trim(),shelf:$("#eS").value.trim(),tags:cutTags($("#eG").value),color:c?c.dataset.ec:D(b).color},lkb=sheet.querySelector("[data-look][aria-pressed=true]");if(lkb&&(lkb.dataset.look==="card")!==isCard(b))data.look=lkb.dataset.look;
+  const c=sheet.querySelector("[data-ec].on"),data={...D(b),writer:$("#eW").value.trim(),cp:$("#eC").value.trim(),tags:cutTags($("#eG").value),color:c?c.dataset.ec:D(b).color},lkb=sheet.querySelector("[data-look][aria-pressed=true]");if(lkb&&(lkb.dataset.look==="card")!==isCard(b))data.look=lkb.dataset.look;
   busy=true;smsg("改着…");try{const o=await X.rest(`books?id=eq.${b.id}`,{method:"PATCH",headers:JH,body:JSON.stringify({title,data})});if(!o||!o[0])throw 0;books=books.map(x=>x.id===b.id?o[0]:x);sig="";busy=false;closeSheet();draw()}catch(err){busy=false;smsg("没改成，等一下再试")}return}
  if((m=by("dl"))&&m[1]){const b=m[1];busy=true;smsg("拿书中…");try{const buf=await getFile(b,p=>smsg(`拿书中 ${p}%`)),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:MIME[D(b).fmt]||"application/octet-stream"}));a.download=b.title.replace(/[\\/:*?"<>|]/g," ").trim()+"."+(D(b).fmt||"txt");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);smsg("好了，在下载里")}catch(err){smsg("没拿到，网好一点再来")}busy=false;return}
  if((m=by("rm"))&&m[1]){const [x,b]=m;if(!x.classList.contains("arm")){x.classList.add("arm");x.textContent="两个人都会看不到，再点一下";setTimeout(()=>{if(x.isConnected){x.classList.remove("arm");x.textContent="拿下来"}},3500);return}
