@@ -1,5 +1,6 @@
 /* 书架：两个人存同人文的地方。书放在私密书仓，对过暗号才读得到。
-   txt / epub 自己排版，pdf 用 vendor/pdfjs；进度各记各的（prog_a / prog_b）。 */
+   txt / epub 自己排版，pdf 用 vendor/pdfjs；图文是一包图（cbz），左右翻；
+   丢进来的链接先占一行（data.wait=true，file_path 已经定好），九九取完图传到那个 file_path 再把 wait 去掉；进度各记各的（prog_a / prog_b）。 */
 window.MaoShelf=(()=>{
 "use strict";
 const MAX=50*1024*1024,NOSH="还没分格";
@@ -11,6 +12,8 @@ const E=s=>X.esc(s);
 const D=b=>b&&b.data&&typeof b.data==="object"?b.data:{};
 const other=()=>X.me()==="a"?"b":"a";
 const prog=(b,w)=>{const p=b["prog_"+w];return p&&typeof p==="object"?p:null};
+const FMT=f=>f==="cbz"?"图文":f||"";
+const linkOf=b=>/^https?:\/\//i.test(D(b).link||"")?D(b).link:"";
 const pct=p=>p?Math.max(0,Math.min(100,Math.round(+p.p||0))):0;
 const mb=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round((+n||0)/1024))+" KB";
 const shelfOf=b=>String(D(b).shelf||"").trim()||NOSH;
@@ -64,6 +67,14 @@ const css=document.createElement("style");css.textContent=`
 .toc{position:absolute;inset:0;z-index:2;background:var(--rb);overflow:auto;padding:calc(8px + env(safe-area-inset-top)) 14px 40px}
 .toc button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rl);background:transparent;color:var(--ri);min-height:46px;padding:8px 6px;font-size:15px}
 .toc button.on{color:#d9578a;font-weight:700}.toc .tx0{position:sticky;top:0;background:var(--rb);text-align:right;color:var(--rs)}
+.bk.wait{background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.28) 7px 14px);opacity:.8}
+.s-bar input{min-width:0}.s-bar .btn{flex:none}.sheet a.src{color:var(--deep);overflow-wrap:anywhere}
+.pics{touch-action:pan-y pinch-zoom}.pic{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.pic img{display:block;width:calc(min(100%,720px)*var(--z,1));max-width:none;height:auto;flex:none;-webkit-user-drag:none}.pic.big{align-items:flex-start}
+.pic p{width:min(100%,720px);margin:0;padding:18px 20px;font-size:var(--fs,18px);line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.ths{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--rl)}
+.ths button{flex:none;width:44px;height:56px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:var(--rl)}.ths button.on{border-color:#ff8fb5}
+.ths img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .pg{margin:0 auto 10px;background:#fff;position:relative}.pg canvas{display:block;width:100%;height:100%}
 `;
 document.head.appendChild(css);
@@ -76,10 +87,10 @@ async function refresh(){if(!X.me()||!X.room())return;
   X.dot(books.some(isNew))}
  catch(e){if(noTable(e))ok=false;else if(ok===null&&on)ok="net";if(on&&!books.length)draw()}}
 const seenKey=()=>"mao_bseen_"+X.me();
-const isNew=b=>b.author!==X.me()&&!prog(b,X.me())&&b.id>(+X.store(seenKey())||0);
+const isNew=b=>!D(b).wait&&b.author!==X.me()&&!prog(b,X.me())&&b.id>(+X.store(seenKey())||0);
 const shelves=()=>[...new Set(books.map(shelfOf))].sort((a,b)=>(a===NOSH)-(b===NOSH)||a.localeCompare(b,"zh"));
 function spine(b){const d=D(b),p=pct(prog(b,X.me())),h=158+((b.id*7)%4)*9;
- return `<button type="button" class="bk" data-bk="${b.id}" style="height:${h}px;background-color:${COLS.includes(d.color)?d.color:COLS[b.id%COLS.length]}" aria-label="${E(b.title)}">${prog(b,X.me())?`<u style="height:${16+Math.round(p*.5)}px"></u>`:""}${isNew(b)?"<em>新</em>":""}<b>${E(b.title)}</b><i>${E(d.fmt||"")}</i></button>`}
+ return `<button type="button" class="bk${d.wait?" wait":""}" data-bk="${b.id}" style="height:${h}px;background-color:${COLS.includes(d.color)?d.color:COLS[b.id%COLS.length]}" aria-label="${E(b.title)}">${prog(b,X.me())?`<u style="height:${16+Math.round(p*.5)}px"></u>`:""}${isNew(b)?"<em>新</em>":""}<b>${E(b.title)}</b><i>${d.wait?"等取":E(FMT(d.fmt))}</i></button>`}
 function draw(){
  const act=document.activeElement,foc=act&&act.id==="sq"?[act.selectionStart,act.selectionEnd]:null;
  const k=q.trim().toLowerCase(),l=k?books.filter(b=>[b.title,D(b).writer,D(b).cp,D(b).shelf].join(" ").toLowerCase().includes(k)):books;
@@ -87,11 +98,11 @@ function draw(){
  if(ok===false)body=`<div class="empty"><p>书架搭好了，还没通电。<br>等 zozo 在后台跑完那一步，就能往上放了。</p></div>`;
  else if(ok==="net"&&!books.length)body=`<div class="empty"><p>网有点慢，还在试…</p></div>`;
  else if(ok===null)body=`<div class="empty"><p>翻书架中…</p></div>`;
- else if(!books.length)body=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>架子还空着喵。txt、epub、pdf 都能放。</p></div>`;
+ else if(!books.length)body=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>架子还空着喵。txt、epub、pdf、一组图都能放，微博丢链接就行。</p></div>`;
  else if(!l.length)body=`<div class="empty"><p>没找到这本</p></div>`;
  else{const g={};l.forEach(b=>(g[shelfOf(b)]=g[shelfOf(b)]||[]).push(b));
   body=shelves().filter(s=>g[s]).map(s=>`<div class="s-g"><h3>${E(s)} <small>${g[s].length} 本</small></h3><div class="s-row">${g[s].map(spine).join("")}</div></div>`).join("")}
- el.innerHTML=`${ok===true?`<div class="s-bar">${books.length>5?`<input id="sq" type="search" placeholder="找书名、作者、CP" aria-label="找书" value="${E(q)}">`:""}<label class="btn main">放一本<input type="file" id="sf" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip" multiple hidden></label></div>`:""}${body}`;
+ el.innerHTML=`${ok===true?`<div class="s-bar">${books.length>5?`<input id="sq" type="search" placeholder="找书名、作者、CP" aria-label="找书" value="${E(q)}">`:""}<label class="btn main">放一本<input type="file" id="sf" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label><button type="button" class="btn" data-lk>丢链接</button></div>`:""}${body}`;
  if(foc){const i=$("#sq");if(i){i.focus({preventScroll:true});i.setSelectionRange(foc[0],foc[1])}}
 }
 
@@ -103,13 +114,22 @@ function closeSheet(){if(!sheet||sheet.hidden||busy)return;sheet.hidden=true;she
 const smsg=t=>{const m=sheet&&sheet.querySelector(".msg");if(m)m.textContent=t};
 const chips=()=>{const l=shelves().filter(s=>s!==NOSH);return l.length?`<div class="chips">${l.map(s=>`<button type="button" data-chip="${E(s)}">${E(s)}</button>`).join("")}</div>`:""};
 const top0=t=>`<div class="sh-top"><h3>${t}</h3><button type="button" class="x" data-sx aria-label="关上">✕</button></div>`;
+function linkSheet(){openSheet(`${top0("丢个链接")}<label class="fld">微博复制的链接，整段贴进来也行<input id="lU" maxlength="2000" placeholder="https://weibo.com/…"></label>
+  <label class="fld">放哪一格，可以空着<input id="eS" maxlength="16"></label>${chips()}<p>先占个位，等九九来取。</p>
+  <div class="btns"><button type="button" class="btn main" data-lsave>丢进去</button></div><div class="msg" role="status"></div>`)}
+async function saveLink(){const m=/https?:\/\/[^\s\u3000-\u9fff，。；）】》"'<>]+/i.exec($("#lU").value),sh=$("#eS").value.trim();
+ if(!m||m[0].length>600){smsg("没找到链接");return}const link=m[0];
+ if(books.some(b=>linkOf(b)===link)){smsg("这条已经在架子上了");return}
+ busy=true;smsg("丢着…");try{const o=await X.rest("books",{method:"POST",headers:JH,body:JSON.stringify({author:X.me(),title:"等九九来取",file_path:rnd()+".cbz",data:{fmt:"cbz",wait:true,link,shelf:sh}})});
+  if(!Array.isArray(o)||!o[0])throw 0;books=books.concat(o[0]);sig="";busy=false;closeSheet();draw()}catch(e){busy=false;smsg("没丢进去，等一下再试")}}
 function bookSheet(b){const d=D(b),bar=w=>{const p=prog(b,w);return `<div>${E(X.NAME[w])}</div><span><i style="width:${pct(p)}%"></i></span><div>${p?pct(p)+"%":"还没翻"}</div>`};
- const mine=b.author===X.me(),t=new Date(b.created_at);
+ const mine=b.author===X.me(),t=new Date(b.created_at),lk=linkOf(b),src=lk?`<p><a class="src" href="${E(lk)}" target="_blank" rel="noopener noreferrer">${d.wait?E(lk):"原帖"}</a></p>`:"",rm=mine?`<button type="button" class="btn" data-rm="${b.id}">拿下来</button>`:"";
+ if(d.wait){openSheet(`${top0(E(b.title))}<p>${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 丢的</p>${src}<div class="btns">${rm}</div><div class="msg" role="status"></div>`);return}
  openSheet(`${top0(E(b.title))}
   ${d.writer||d.cp?`<p>${[d.writer,d.cp].filter(Boolean).map(E).join(" · ")}</p>`:""}
-  <p>${E(d.fmt||"")} · ${mb(d.size)} · ${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 放的</p>
+  ${src}<p>${E(FMT(d.fmt))}${d.n?` ${+d.n} 张`:""} · ${mb(d.size)} · ${E(X.NAME[b.author]||"")} ${t.getMonth()+1}/${t.getDate()} 放的</p>
   <div class="p2">${bar("a")}${bar("b")}</div>
-  <div class="btns"><button type="button" class="btn main" data-read="${b.id}">${prog(b,X.me())?"接着看":"打开看"}</button><button type="button" class="btn" data-edit="${b.id}">改信息</button><button type="button" class="btn" data-dl="${b.id}">下载</button>${mine?`<button type="button" class="btn" data-rm="${b.id}">拿下来</button>`:""}</div>
+  <div class="btns"><button type="button" class="btn main" data-read="${b.id}">${prog(b,X.me())?"接着看":"打开看"}</button><button type="button" class="btn" data-edit="${b.id}">改信息</button><button type="button" class="btn" data-dl="${b.id}">下载</button>${rm}</div>
   <div class="msg" role="status"></div>`)}
 function editSheet(b){const d=D(b),cur=COLS.includes(d.color)?d.color:COLS[b.id%COLS.length];
  openSheet(`${top0("改信息")}<label class="fld">书名<input id="eT" maxlength="100" value="${E(b.title)}"></label>
@@ -127,15 +147,20 @@ function guess(name){let t=name.replace(/\.[a-z0-9]+$/i,"").replace(/[_]+/g," ")
  return {t:t.slice(0,100)||"没名字",w}}
 async function pick(files){
  if(ok!==true||busy)return;
- const l=[];for(const f of files){let fmt=extOf(f.name),bad="";
+ const l=[],isP=f=>/^image\/(jpeg|png|webp|gif)$/.test(f.type),ps=[...files].filter(isP);
+ if(ps.length){try{const f=await packPics(ps);l.push({f,fmt:"cbz",n:ps.length,bad:f.size>MAX?`${mb(f.size)}，超过 50MB 放不进去`:"",t:"",w:""})}catch(e){l.push({f:{name:"这组图"},fmt:"cbz",bad:"没打包成，再选一次",t:"",w:""})}}
+ for(const f of files){if(isP(f))continue;let fmt=extOf(f.name),bad="";
   const h=new Uint8Array(await f.slice(0,5).arrayBuffer()),s=String.fromCharCode(...h);
   if(s.startsWith("%PDF"))fmt="pdf";else if(fmt==="epub"&&!s.startsWith("PK"))bad="这个 epub 坏了，打不开";
-  if(!["txt","epub","pdf"].includes(fmt))bad="只收 txt、epub、pdf";
+  if(!["txt","epub","pdf"].includes(fmt))bad="只收 txt、epub、pdf 和图片";
   else if(!f.size)bad="这个文件是空的";else if(f.size>MAX)bad=`${mb(f.size)}，超过 50MB 放不进去`;
   const g=guess(f.name);
   if(fmt==="epub"&&!bad)try{const z=await openEpub(await f.arrayBuffer(),true);if(z.title)g.t=z.title.slice(0,100);if(z.creator)g.w=z.creator.slice(0,40)}catch(e){}
   l.push({f,fmt,bad,t:g.t,w:g.w})}
  if(!l.length)return;adding=l;addSheet()}
+async function packPics(ps){if(!window.fflate)await loadJs(V+"fflate.js");const o={};
+ for(let i=0;i<ps.length;i++)o[String(i+1).padStart(3,"0")+"."+ps[i].type.split("/")[1].replace("jpeg","jpg")]=new Uint8Array(await ps[i].arrayBuffer());
+ return new File([window.fflate.zipSync(o,{level:0})],`${ps.length} 张图`,{type:"application/zip"})}
 function addSheet(){const good=adding.filter(a=>!a.bad&&!a.done).length;
  openSheet(`${top0("放到书架上")}
   ${adding.map((a,i)=>`<div class="up"><div class="upt"><small class="${a.bad?"bad":""}">${E(a.f.name)}　${a.bad?E(a.bad):mb(a.f.size)}</small><button type="button" data-arm="${i}" aria-label="不放这本">✕</button></div>${a.bad?"":`<div class="row2"><input data-at="${i}" maxlength="100" value="${E(a.t)}" placeholder="书名" aria-label="书名"><input data-aw="${i}" maxlength="40" value="${E(a.w)}" placeholder="作者" aria-label="作者" style="flex:.6"></div>`}</div>`).join("")}
@@ -143,7 +168,8 @@ function addSheet(){const good=adding.filter(a=>!a.bad&&!a.done).length;
   <div class="btns"><button type="button" class="btn main" data-aup${good?"":" disabled"}>放上去${good>1?` ${good} 本`:""}</button></div><div class="msg" role="status"></div>`)}
 const FU=p=>`${X.U}/storage/v1/object/${p}`;
 const FH=()=>({apikey:X.K,"x-room":X.room()||""});
-const MIME={txt:"text/plain",epub:"application/epub+zip",pdf:"application/pdf"};
+const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,"0")).join("");
+const MIME={cbz:"application/zip",txt:"text/plain",epub:"application/epub+zip",pdf:"application/pdf"};
 function put(name,f,fmt,cb){return new Promise((yes,no)=>{const r=new XMLHttpRequest();r.open("POST",FU("books/"+name));
  Object.entries({...FH(),"Content-Type":MIME[fmt]}).forEach(([k,v])=>r.setRequestHeader(k,v));
  r.upload.onprogress=e=>{if(e.lengthComputable)cb(Math.round(e.loaded/e.total*100))};
@@ -153,10 +179,10 @@ async function uploadAll(){
  const cp=$("#aC").value.trim(),sh=$("#eS").value.trim();adding.cp=cp;adding.sh=sh;
  const l=adding.filter(a=>!a.bad&&!a.done);if(!l.length)return;busy=true;sheet.querySelectorAll("button,input").forEach(x=>x.disabled=true);
  let fail="";
- for(let i=0;i<l.length;i++){const a=l[i],nm=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,"0")).join("")+"."+a.fmt;
+ for(let i=0;i<l.length;i++){const a=l[i],nm=rnd()+"."+a.fmt;
   const say=p=>smsg(`${l.length>1?`${i+1}/${l.length} `:""}《${a.t}》${p}%`);
   try{say(0);await put(nm,a.f,a.fmt,say);
-   try{const out=await X.rest("books",{method:"POST",headers:JH,body:JSON.stringify({author:X.me(),title:(a.t.trim()||"没名字").slice(0,100),file_path:nm,data:{writer:a.w.trim(),cp,shelf:sh,fmt:a.fmt,size:a.f.size}})});
+   try{const out=await X.rest("books",{method:"POST",headers:JH,body:JSON.stringify({author:X.me(),title:(a.t.trim()||"没名字").slice(0,100),file_path:nm,data:{writer:a.w.trim(),cp,shelf:sh,fmt:a.fmt,size:a.f.size,...(a.n?{n:a.n}:{})}})});
     if(!Array.isArray(out)||!out[0])throw new Error("not saved");books=books.concat(out[0]);sig="";a.done=true}
    catch(e){dropFile(nm);throw e}}
   catch(e){fail=e.message;break}}
@@ -239,6 +265,25 @@ function clean(src,out,base,res,img){
   if(e!==to){if(/center/i.test((c.getAttribute("style")||"").match(/text-align:\s*(\w+)/)?.[1]||c.getAttribute("align")||"")||/(^|[\s_-])cent(er|re)/i.test(c.getAttribute("class")||""))e.classList.add("ctr");to.appendChild(e)}
   go(c,e)}})(src,out)}
 
+/* ---------- 图文：一屏一张，左右翻 ---------- */
+async function openPics(buf){const me0=R;if(!window.fflate)await loadJs(V+"fflate.js");if(R!==me0)return;
+ const z=window.fflate.unzipSync(new Uint8Array(buf)),M={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif"};
+ const ks=Object.keys(z).filter(k=>M[extOf(k)]&&!/^__MACOSX/.test(k)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));if(!ks.length)throw new Error("empty");
+ const tk=Object.keys(z).find(k=>/\.txt$/i.test(k));R.text=tk?T8(z[tk]).trim():"";
+ R.pics=ks.map(k=>URL.createObjectURL(new Blob([z[k]],{type:M[extOf(k)]})));const us=R.pics;R.free=()=>us.forEach(u=>URL.revokeObjectURL(u));
+ const t=document.createElement("div");t.className="ths";t.innerHTML=us.map((u,i)=>`<button type="button" data-th="${i}" aria-label="第 ${i+1} 张"><img src="${u}" alt="" loading="lazy"></button>`).join("");
+ R.ths=t;if(us.length>1)R.w.querySelector(".rf").before(t);R.body.classList.add("pics");
+ let s=null;R.body.addEventListener("touchstart",e=>{s=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+ R.body.addEventListener("touchmove",e=>{if(e.touches.length>1)s=null},{passive:true});
+ R.body.addEventListener("touchend",e=>{if(!s||R!==me0)return;const c=e.changedTouches[0],x=c.clientX-s[0],y=c.clientY-s[1];s=null;if(R.zoom>1||pinched())return;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.5)jump(R.ch+(x<0?1:-1))},{passive:true});
+ const p=bestProg(R.b);showPic(p?Math.min(us.length-1,+p.ch||0):0)}
+const pinched=()=>!!window.visualViewport&&visualViewport.scale>1.05;
+function showPic(i){if(!R||!R.pics[i])return;R.ch=i;const d=document.createElement("div");d.className="pic"+(R.zoom>1?" big":"");d.style.setProperty("--z",R.zoom);
+ if(i===0&&R.text){const p=document.createElement("p");p.textContent=R.text;d.appendChild(p)}
+ const m=document.createElement("img");m.src=R.pics[i];m.alt=`第 ${i+1} 张`;m.draggable=false;d.appendChild(m);R.body.replaceChildren(d);R.body.scrollTop=0;R.body.scrollLeft=0;
+ R.ths.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",k===i));const o=R.ths.children[i];if(o)R.ths.scrollLeft=o.offsetLeft-R.ths.offsetLeft-R.ths.clientWidth/2+22;
+ foot();track()}
+
 /* ---------- 翻书 ---------- */
 let R=null;
 const cfg=()=>{try{return {fs:18,bg:"cream",...JSON.parse(X.store("mao_rd")||"{}")}}catch(e){return {fs:18,bg:"cream"}}};
@@ -255,7 +300,7 @@ async function read(b){
  history.pushState({mao:"rd"},"");
  const say=t=>{const p=w.querySelector(".rw p");if(p)p.textContent=t};
  try{const buf=await getFile(b,p=>say(`拿书中 ${p}%`));if(R!==me0)return;say("翻开…");
-  if(R.fmt==="pdf")await openPdf(buf);
+  if(R.fmt==="pdf")await openPdf(buf);else if(R.fmt==="cbz")await openPics(buf);
   else{if(R.fmt==="epub"){const e=await openEpub(buf);R.chs=e.chs;R.free=e.free}else{R.buf=buf;R.chs=parseTxt(decode(buf))}
    if(!R.chs.length)throw new Error("empty");if(R!==me0)return;
    const p=bestProg(b);show(p?Math.min(R.chs.length-1,+p.ch||0):0,p?+p.r||0:0)}
@@ -268,11 +313,13 @@ function show(i,r){const c=R.chs[i];if(!c)return;R.ch=i;R.body.innerHTML="";cons
  R.body.appendChild(t);const go=()=>{R.body.scrollTop=typeof r==="number"&&r>0?r*(R.body.scrollHeight-R.body.clientHeight):0};go();
  const mine=R;if(r>0)t.querySelectorAll("img").forEach(m=>m.addEventListener("load",()=>{if(R===mine&&R.ch===i&&!R.moved)go()},{once:true}));R.moved=false;
  foot();track(true)}
-function foot(){const n=R.pdf?R.pdf.numPages:R.chs.length,f=k=>R.w.querySelector(`.rf [data-r=${k}]`);
- f("prev").disabled=R.ch<=0;f("next").disabled=R.ch>=n-1;f("toc").hidden=!!R.pdf||n<2;
+function foot(){const n=R.pdf?R.pdf.numPages:(R.pics||R.chs).length,f=k=>R.w.querySelector(`.rf [data-r=${k}]`);
+ f("prev").disabled=R.ch<=0;f("next").disabled=R.ch>=n-1;f("toc").hidden=!!R.pdf||!!R.pics||n<2;
+ if(R.pics){f("prev").textContent="上一张";f("next").textContent="下一张"}
  if(R.pdf){f("prev").textContent="上一页";f("next").textContent="下一页"}}
 function track(quiet){if(!R)return;const b=R.body,m=b.scrollHeight-b.clientHeight,r=m>0?Math.min(1,b.scrollTop/m):1;let p;
  if(R.pdf){let i=0;const y=b.scrollTop+b.clientHeight*.4;while(i<R.pages.length-1&&R.pages[i+1].el.offsetTop<=y)i++;R.ch=i;R.pos={ch:i,r:0,p:m>0&&b.scrollTop>=m-4?100:(i+1)/R.pages.length*100};foot();p=`${i+1} / ${R.pages.length}`}
+ else if(R.pics){R.pos={ch:R.ch,r:0,p:(R.ch+1)/R.pics.length*100};p=`${R.ch+1} / ${R.pics.length}`}
  else if(R.chs){const tot=R.chs.reduce((s,c)=>s+c.size,0),bef=R.chs.slice(0,R.ch).reduce((s,c)=>s+c.size,0);R.pos={ch:R.ch,r:+r.toFixed(4),p:Math.min(100,(bef+R.chs[R.ch].size*(m>0?r:1))/tot*100)};p=Math.round(R.pos.p)+"%"}
  else return;
  R.pos.p=+R.pos.p.toFixed(1);R.pos.at=Date.now();R.w.querySelector(".rf span").textContent=p;
@@ -285,21 +332,24 @@ window.addEventListener("popstate",()=>closeRd(true));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
 window.addEventListener("pagehide",flush);
 function setHtml(){const c=cfg(),s=R.w.querySelector(".rset");
- s.innerHTML=(R.pdf?`<div>大小 <button type="button" data-z="-1" aria-label="缩小">－</button><button type="button" data-z="1" aria-label="放大">＋</button></div>`:`<div>字号 <button type="button" data-fs="-1" aria-label="字小一点">－</button><button type="button" data-fs="1" aria-label="字大一点">＋</button></div>`)
+ s.innerHTML=(R.pdf||R.pics?`<div>大小 <button type="button" data-z="-1" aria-label="缩小">－</button><button type="button" data-z="1" aria-label="放大">＋</button></div>`:`<div>字号 <button type="button" data-fs="-1" aria-label="字小一点">－</button><button type="button" data-fs="1" aria-label="字大一点">＋</button></div>`)
  +`<div>底色 ${[["cream","#fffaf6","米白"],["pink","#fff0f4","粉"],["green","#e6f0e2","豆绿"],["night","#1d181b","夜里"]].map(([k,v,n])=>`<button type="button" class="bg${c.bg===k?" on":""}" data-bg="${k}" style="background:${v}" aria-label="${n}"></button>`).join("")}</div>`
  +(R.fmt==="txt"?`<div>乱码的话 ${[["auto","自动"],["gb18030","简体"],["big5","繁体"]].map(([k,n])=>`<button type="button" data-enc="${k}" class="${(R.enc||"auto")===k?"on":""}">${n}</button>`).join("")}</div>`:"")}
-function jump(i){if(!R)return;if(R.pdf){const p=R.pages[i];if(p)R.body.scrollTop=p.el.offsetTop-4}else show(i,0)}
+function jump(i){if(!R)return;if(R.pics){showPic(i);return}if(R.pdf){const p=R.pages[i];if(p)R.body.scrollTop=p.el.offsetTop-4}else show(i,0)}
 function rdClick(e){const t=e.target,a=t.closest("[data-r]");
  if(a){const k=a.dataset.r;if(k==="x")closeRd();else if(k==="set"){const s=R.w.querySelector(".rset");if(s.innerHTML)s.hidden=!s.hidden}
   else if(k==="prev")jump(R.ch-1);else if(k==="next")jump(R.ch+1);
   else if(k==="toc"){const o=R.w.querySelector(".toc");o.innerHTML=`<button type="button" class="tx0" data-ti="x">关上 ✕</button>`+R.chs.map((c,i)=>`<button type="button" data-ti="${i}" class="${i===R.ch?"on":""}">${E(c.title)}</button>`).join("");o.hidden=false;const c=o.querySelector(".on");if(c)c.scrollIntoView({block:"center"})}
   return}
+ const th=t.closest("[data-th]");if(th){showPic(+th.dataset.th);return}
+ if(R.pics&&R.body.contains(t)){if(!pinched()&&R.zoom===1&&!String(getSelection()))jump(R.ch+(e.clientX<innerWidth/2?-1:1));return}
  const ti=t.closest("[data-ti]");if(ti){R.w.querySelector(".toc").hidden=true;if(ti.dataset.ti!=="x")show(+ti.dataset.ti,0);return}
  const g=t.closest("[data-go]");if(g){const [p,id]=g.dataset.go.split("#"),i=R.chs.findIndex(c=>c.path===p);if(i<0)return;if(i!==R.ch)show(i,0);if(id){const x=[...R.body.querySelectorAll("[data-id]")].find(n=>n.dataset.id===dec(id));if(x)x.scrollIntoView({block:"start"})}return}
  const fs=t.closest("[data-fs]");if(fs){const n=Math.max(14,Math.min(30,cfg().fs+2*+fs.dataset.fs)),r=R.pos?R.pos.r:0;saveCfg({fs:n});R.w.style.setProperty("--fs",n+"px");R.body.scrollTop=r*(R.body.scrollHeight-R.body.clientHeight);return}
  const bg=t.closest("[data-bg]");if(bg&&bg!==R.w){saveCfg({bg:bg.dataset.bg});R.w.dataset.bg=bg.dataset.bg;setHtml();return}
  const en=t.closest("[data-enc]");if(en){R.enc=en.dataset.enc;R.chs=parseTxt(decode(R.buf,R.enc));setHtml();show(0,0);return}
- const z=t.closest("[data-z]");if(z)zoomPdf(R.zoom*(+z.dataset.z>0?1.25:.8))}
+ const z=t.closest("[data-z]");if(z&&R.pics){const y=R.body.scrollTop/R.zoom;R.zoom=Math.max(1,Math.min(4,R.zoom*(+z.dataset.z>0?1.25:.8)));if(R.zoom<1.01)R.zoom=1;showPic(R.ch);R.body.scrollTop=y*R.zoom;return}
+ if(z)zoomPdf(R.zoom*(+z.dataset.z>0?1.25:.8))}
 
 /* ---------- pdf ---------- */
 async function openPdf(buf){const me0=R,base=new URL(V+"pdfjs/",location.href).href;
@@ -333,6 +383,7 @@ async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${
  const ch=t.closest("[data-chip]");if(ch){$("#eS").value=ch.dataset.chip;if(adding)adding.sh=ch.dataset.chip;return}
  const ec=t.closest("[data-ec]");if(ec){sheet.querySelectorAll("[data-ec]").forEach(x=>x.classList.toggle("on",x===ec));return}
  const ar=t.closest("[data-arm]");if(ar){adding.cp=$("#aC").value;adding.sh=$("#eS").value;const o=adding;adding=Object.assign(o.filter((_,i)=>i!==+ar.dataset.arm),{cp:o.cp,sh:o.sh});if(adding.length)addSheet();else closeSheet();return}
+ if(t.closest("[data-lsave]")){saveLink();return}
  if(t.closest("[data-aup]")){uploadAll();return}
  if((m=by("read"))&&m[1]){read(m[1]);return}
  if((m=by("edit"))&&m[1]){editSheet(m[1]);return}
@@ -343,7 +394,7 @@ async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${
  if((m=by("rm"))&&m[1]){const [x,b]=m;if(!x.classList.contains("arm")){x.classList.add("arm");x.textContent="两个人都会看不到，再点一下";setTimeout(()=>{if(x.isConnected){x.classList.remove("arm");x.textContent="拿下来"}},3500);return}
   busy=true;smsg("拿下来…");try{await X.rest(`books?id=eq.${b.id}`,{method:"DELETE"});await dropFile(b.file_path);try{(await caches.open("mao-books")).delete(CK(b.file_path))}catch(e){}books=books.filter(y=>y.id!==b.id);sig="";busy=false;closeSheet();draw()}catch(err){busy=false;smsg("没拿下来，等一下再试")}}}
 function init(x){X=x;el=x.el;
- el.addEventListener("click",e=>{const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});
+ el.addEventListener("click",e=>{if(e.target.closest("[data-lk]")){if(!busy)linkSheet();return}const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});
  el.addEventListener("input",e=>{if(e.target.id==="sq"&&!e.isComposing){q=e.target.value;draw()}});
  el.addEventListener("compositionend",e=>{if(e.target.id==="sq"){q=e.target.value;draw()}});
  el.addEventListener("change",e=>{if(e.target.id==="sf"){const f=[...e.target.files];e.target.value="";pick(f)}});
