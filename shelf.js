@@ -6,7 +6,7 @@ window.MaoShelf=(()=>{
 const MAX=50*1024*1024,NOSH="还没分格";
 const COLS=["#f28aac","#c79be0","#8fb8e6","#86c9a8","#f0b56c","#e88f82","#b79c84","#7f8fb8"];
 const V="vendor/";
-let F={k:"all",by:"kind"},ft=[],X,el,books=[],sig="",ok=null,q="",on=false,sheet=null,busy=false,adding=null;
+let alb=null,F={k:"all",by:"kind"},ft=[],X,el,books=[],sig="",ok=null,q="",on=false,sheet=null,busy=false,adding=null;
 const $=s=>document.querySelector(s);
 const E=s=>X.esc(s);
 const D=b=>b&&b.data&&typeof b.data==="object"?b.data:{};
@@ -79,6 +79,15 @@ const css=document.createElement("style");css.textContent=`
 .s-f{display:flex;gap:6px;align-items:center;overflow-x:auto;margin:0 -12px 10px;padding:0 12px;scrollbar-width:none}.s-f::-webkit-scrollbar{display:none}
 .s-f button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--deep);border-radius:999px;min-height:38px;padding:0 13px;font-size:13.5px}
 .s-f button small{opacity:.7}.s-f button[aria-pressed=true]{background:#ff8fb5;border-color:#ff8fb5;color:#fff}.s-f>span{flex:none;color:var(--soft);font-size:13px}
+.cv.q4{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:3px;background:var(--line)}.cv.q4>span{overflow:hidden;min-width:0;min-height:0;background:var(--card)}.cv.q4 img,.ph .cv img{object-fit:cover!important;object-position:top!important}
+.cd.al{overflow:visible}.cd.al .op{position:relative;z-index:1;background:var(--card);border-radius:14px;overflow:hidden}
+.cd.al::before{content:"";position:absolute;inset:-6px 10px auto;height:30px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.ahd{display:flex;align-items:center;gap:8px;margin-bottom:12px}.ahd b{flex:1;font-size:17px;color:var(--deep)}.ahd small{color:var(--soft);font-size:13px}
+.phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:12px 8px}
+.ph{position:relative;min-width:0}.ph .op{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+.ph .cv{aspect-ratio:1;border-radius:10px;background:var(--card);border:1px solid var(--line)}.ph .cv i{right:5px;bottom:5px;font-size:10px;padding:3px 6px}.ph .cv em{top:5px;left:5px}
+.ph .in{display:block;padding:4px 30px 0 2px;min-height:38px}.ph .in b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.ph .mo{position:absolute;right:-4px;bottom:0;width:36px;height:40px;border:0;background:transparent;color:var(--soft);font-size:16px}
 .cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-bottom:14px}
 .cd{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
 .cd .op{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left}
@@ -119,6 +128,15 @@ function spine(b){const d=D(b),p=pct(prog(b,X.me())),h=158+((b.id*7)%4)*9;
 function card(b){const d=D(b),p=prog(b,X.me());
  if(d.wait)return `<div class="cd wait"><button type="button" class="op" data-bk="${b.id}"><span class="cv">等九九来取</span><span class="in"><b>丢进来的链接</b><small>${E(X.NAME[b.author]||"")}</small></span></button></div>`;
  return `<div class="cd"><button type="button" class="op" data-op="${b.id}"><span class="cv"><span data-cv="${b.id}" style="display:contents"></span>${isNew(b)?"<em>新</em>":""}${d.fmt==="cbz"&&d.n?`<i>${+d.n} 张</i>`:""}${p?`<u style="width:${pct(p)}%"></u>`:""}</span><span class="in"><b>${E(b.title)}</b><small>${E(d.writer||FMT(d.fmt))}</small>${tagsOf(b).length?`<small>${tagsOf(b).map(t=>"#"+E(t)).join(" ")}</small>`:""}</span></button><button type="button" class="mo" data-bk="${b.id}" aria-label="${E(b.title)} 的信息">⋯</button></div>`}
+/* 相册：同一个作者的图文有两篇以上就叠成一本，点进去一格一格摆开；搜索、点标签时照样一篇篇摊开 */
+const wOf=b=>String(D(b).writer||"").trim(),alName=w=>(w.replace(/[（(].*$/,"").trim()||w||"没写作者")+" 的相册";
+const inAl=b=>!D(b).wait&&kind(b)==="pic",when=b=>D(b).posted||String(b.created_at||"").slice(0,10);
+const alList=w=>books.filter(b=>inAl(b)&&wOf(b)===w).sort((a,b)=>when(a)<when(b)?1:when(a)>when(b)?-1:b.id-a.id);
+const cnt=l=>`${l.length} 篇 · ${l.reduce((n,b)=>n+(+D(b).n||0),0)} 张`;
+function cards(l){if(q.trim()||ft.length)return l.map(card).join("");const seen=new Set();
+ return l.map(b=>{const w=wOf(b),a=inAl(b)?l.filter(x=>inAl(x)&&wOf(x)===w):[];if(a.length<2)return card(b);if(seen.has(w))return "";seen.add(w);const all=alList(w);
+  return `<div class="cd al"><button type="button" class="op" data-al="${E(w)}"><span class="cv q4">${all.slice(0,4).map(x=>`<span data-cv="${x.id}"></span>`).join("")}${all.some(isNew)?"<em>新</em>":""}</span><span class="in"><b>${E(alName(w))}</b><small>${cnt(all)}</small></span></button></div>`}).join("")}
+function album(){const l=alList(alb);return `<div class="ahd"><button type="button" class="btn" data-alx>‹ 书架</button><b>${E(alName(alb))}</b><small>${cnt(l)}</small></div><div class="phs">${l.map(b=>{const p=prog(b,X.me());return `<div class="ph"><button type="button" class="op" data-op="${b.id}"><span class="cv"><span data-cv="${b.id}" style="display:contents"></span>${isNew(b)?"<em>新</em>":""}<i>${+D(b).n||""} 张</i>${p?`<u style="width:${pct(p)}%"></u>`:""}</span><span class="in"><b>${E(b.title)}</b></span></button><button type="button" class="mo" data-bk="${b.id}" aria-label="${E(b.title)} 的信息">⋯</button></div>`}).join("")}</div>`}
 /* 封面：图文存一张小图在书旁边（<file_path>.t.jpg），没有就现做一张补上；短篇取开头几行 */
 const cvs={};let cvIo=null;
 function cover(b){return cvs[b.id]||(cvs[b.id]=(async()=>{
@@ -129,13 +147,14 @@ function cover(b){return cvs[b.id]||(cvs[b.id]=(async()=>{
  const k=k0.sort((a,c)=>a.localeCompare(c,"en",{numeric:true}))[0];if(!k)return {t:""};const im=await createImageBitmap(new Blob([window.fflate.unzipSync(buf,{filter:f=>f.name===k})[k]]));
  const w=Math.min(480,im.width),h=Math.round(Math.min(im.height*w/im.width,w*1.4)),c=document.createElement("canvas");c.width=w;c.height=h;const q2=c.getContext("2d");q2.fillStyle="#fff";q2.fillRect(0,0,w,h);q2.drawImage(im,0,0,w,im.height*w/im.width);
  const o=await new Promise(y=>c.toBlob(y,"image/jpeg",.82));put(tp,o,"jpg",()=>{}).catch(()=>{});return {u:URL.createObjectURL(o)}})().catch(e=>{console.warn("cover",e);delete cvs[b.id];return {t:""}}))}
-function covers(){if(cvIo)cvIo.disconnect();cvIo=new IntersectionObserver(es=>es.forEach(async x=>{if(!x.isIntersecting)return;cvIo.unobserve(x.target);const n=x.target.querySelector("[data-cv]"),b=n&&books.find(y=>y.id===+n.dataset.cv);if(!b)return;
-  const c=await cover(b);if(!n.isConnected)return;const e=document.createElement(c.u?"img":"span");if(c.u){e.alt="";e.onload=()=>{if(e.naturalWidth>e.naturalHeight)e.style.objectFit="contain",e.style.objectPosition="center"};e.src=c.u}else{e.className="ex";e.textContent=c.t}n.replaceChildren(e)}),{rootMargin:"300px"});
- el.querySelectorAll(".cd:not(.wait) .cv").forEach(n=>cvIo.observe(n))}
+function covers(){if(cvIo)cvIo.disconnect();cvIo=new IntersectionObserver(es=>es.forEach(async x=>{if(!x.isIntersecting)return;cvIo.unobserve(x.target);for(const n of x.target.querySelectorAll("[data-cv]")){const b=books.find(y=>y.id===+n.dataset.cv);if(!b)continue;
+  const c=await cover(b);if(!n.isConnected)return;const e=document.createElement(c.u?"img":"span");if(c.u){e.alt="";e.onload=()=>{if(e.naturalWidth>e.naturalHeight)e.style.objectFit="contain",e.style.objectPosition="center"};e.src=c.u}else{e.className="ex";e.textContent=c.t}n.replaceChildren(e)}}),{rootMargin:"300px"});
+ el.querySelectorAll(".cd:not(.wait) .cv,.ph .cv").forEach(n=>cvIo.observe(n))}
 function bars(at){const n=k=>books.filter(b=>k==="all"||kind(b)===k).length,bt=(a,v,on,t)=>`<button type="button" data-${a}="${E(v)}" aria-pressed="${on}">${t}</button>`;
  return `<div class="s-f">${[["all","全部"],...Object.entries(KN)].filter(([k])=>k==="all"||n(k)).map(([k,t])=>bt("fk",k,F.k===k,`${t} <small>${n(k)}</small>`)).join("")}</div>
  <div class="s-f"><span>按</span>${Object.entries(BY).map(([k,v])=>bt("by",k,F.by===k,v[0])).join("")}<span>排</span></div>${at.length?`<div class="s-f">${at.map(t=>bt("ft",t,ft.includes(t),"#"+E(t))).join("")}</div>`:""}`}
 function draw(){
+ if(alb!==null&&alList(alb).length){el.innerHTML=album();covers();return}alb=null;
  const sx=[...el.querySelectorAll(".s-f")].map(n=>n.scrollLeft);setTimeout(()=>el.querySelectorAll(".s-f").forEach((n,i)=>n.scrollLeft=sx[i]||0));
  const act=document.activeElement,foc=act&&act.id==="sq"?[act.selectionStart,act.selectionEnd]:null;
  const at=allTags();ft=ft.filter(t=>at.includes(t));if(F.k!=="all"&&!books.some(b=>kind(b)===F.k))F.k="all";
@@ -148,7 +167,7 @@ function draw(){
  else if(!books.length)body=`<div class="empty"><svg viewBox="0 0 64 64" width="90" height="90" aria-hidden="true"><use href="#cat"/></svg><p>架子还空着喵。txt、epub、pdf、一组图都能放，微博丢链接就行。</p></div>`;
  else if(!l.length)body=`<div class="empty"><p>没找到</p></div>`;
  else{const g={},of=BY[F.by][1];l.forEach(b=>(g[of(b)]=g[of(b)]||[]).push(b));const ord=Object.values(KN),ks=Object.keys(g).sort((a,b)=>F.by==="kind"?ord.indexOf(a)-ord.indexOf(b):[NOW,NOSH].includes(a)-[NOW,NOSH].includes(b)||a.localeCompare(b,"zh"));
-  body=ks.map(s=>`<div class="s-g"><h3>${E(s)} <small>${g[s].length}</small></h3>${(c=>c.length?`<div class="cds">${c.reverse().map(card).join("")}</div>`:"")(g[s].filter(isCard))}${(c=>c.length?`<div class="s-row">${c.map(spine).join("")}</div>`:"")(g[s].filter(b=>!isCard(b)))}</div>`).join("")}
+  body=ks.map(s=>`<div class="s-g"><h3>${E(s)} <small>${g[s].length}</small></h3>${(c=>c.length?`<div class="cds">${cards(c.reverse())}</div>`:"")(g[s].filter(isCard))}${(c=>c.length?`<div class="s-row">${c.map(spine).join("")}</div>`:"")(g[s].filter(b=>!isCard(b)))}</div>`).join("")}
  el.innerHTML=`${ok===true?`<div class="s-bar">${books.length?`<input id="sq" type="search" placeholder="搜书名、作者、标签" aria-label="搜书架" value="${E(q)}">`:""}<label class="btn main">放一本<input type="file" id="sf" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip,image/jpeg,image/png,image/webp,image/gif" multiple hidden></label><button type="button" class="btn" data-lk>丢链接</button></div>${books.length?bars(at):""}`:""}${body}`;
  covers();
  if(foc){const i=$("#sq");if(i){i.focus({preventScroll:true});i.setSelectionRange(foc[0],foc[1])}}
@@ -339,14 +358,15 @@ const cfg=()=>{try{return {fs:18,bg:"cream",...JSON.parse(X.store("mao_rd")||"{}
 const saveCfg=o=>X.store("mao_rd",JSON.stringify({...cfg(),...o}));
 const locKey=b=>`mao_bp_${X.me()}_${b.id}`;
 function bestProg(b){let l=null;try{l=JSON.parse(X.store(locKey(b))||"null")}catch(e){}const s=prog(b,X.me());return l&&(!s||(+l.at||0)>(+s.at||0))?l:s}
-async function read(b){
+let alY=0;
+async function read(b,keep){
  closeSheet();if(R)return;const c=cfg(),me=X.me();
  const w=document.createElement("div");w.id="rd";w.dataset.bg=c.bg;w.style.setProperty("--fs",c.fs+"px");w.setAttribute("role","dialog");w.setAttribute("aria-label",b.title);
- w.innerHTML=`<div class="rh"><button type="button" data-r="x">‹ 书架</button><b>${E(b.title)}</b><button type="button" data-r="set" aria-label="字号和底色">Aa</button></div><div class="rset" hidden></div><div class="rbd" tabindex="-1"><div class="rw"><p>拿书中…</p></div></div><div class="rf"><button type="button" data-r="prev" disabled>上一章</button><button type="button" data-r="toc" hidden>目录</button><span></span><button type="button" data-r="next" disabled>下一章</button></div><div class="toc" hidden></div>`;
+ w.innerHTML=`<div class="rh"><button type="button" data-r="x">‹ ${alb!==null?"相册":"书架"}</button><b>${E(b.title)}</b><button type="button" data-r="set" aria-label="字号和底色">Aa</button></div><div class="rset" hidden></div><div class="rbd" tabindex="-1"><div class="rw"><p>拿书中…</p></div></div><div class="rf"><button type="button" data-r="prev" disabled>上一章</button><button type="button" data-r="toc" hidden>目录</button><span></span><button type="button" data-r="next" disabled>下一章</button></div><div class="toc" hidden></div>`;
  document.body.appendChild(w);document.body.style.overflow="hidden";
- const me0=R={b,me,w,body:w.querySelector(".rbd"),fmt:D(b).fmt,ch:0,chs:null,free:null,dirty:false,last:0,zoom:1};
+ const me0=R={b,me,w,body:w.querySelector(".rbd"),fmt:D(b).fmt,list:alb!==null?alList(alb).map(x=>x.id):null,ch:0,chs:null,free:null,dirty:false,last:0,zoom:1};
  w.addEventListener("click",rdClick);["wheel","touchmove"].forEach(n=>R.body.addEventListener(n,()=>{if(R===me0)me0.moved=true},{passive:true}));R.body.addEventListener("scroll",()=>{if(R===me0)track()},{passive:true});
- history.pushState({mao:"rd"},"");
+ if(!keep)history.pushState({mao:"rd"},"");
  const say=t=>{const p=w.querySelector(".rw p");if(p)p.textContent=t};
  try{const buf=await getFile(b,p=>say(`拿书中 ${p}%`));if(R!==me0)return;say("翻开…");
   if(R.fmt==="pdf")await openPdf(buf);else if(R.fmt==="cbz")await openPics(buf);
@@ -364,7 +384,7 @@ function show(i,r){const c=R.chs[i];if(!c)return;R.ch=i;R.body.innerHTML="";cons
  foot();track(true)}
 function foot(){const n=R.pdf?R.pdf.numPages:(R.pics||R.chs).length,f=k=>R.w.querySelector(`.rf [data-r=${k}]`);
  f("prev").disabled=R.ch<=0;f("next").disabled=R.ch>=n-1;f("toc").hidden=!!R.pdf||!!R.pics||n<2;
- if(R.pics){f("prev").textContent="上一张";f("next").textContent="下一张"}
+ if(R.pics){f("prev").textContent="上一张";f("next").textContent="下一张";if(R.ch>=n-1&&nextB()){f("next").textContent="下一篇";f("next").disabled=false}}
  if(R.pdf){f("prev").textContent="上一页";f("next").textContent="下一页"}}
 function track(quiet){if(!R)return;const b=R.body,m=b.scrollHeight-b.clientHeight,r=m>0?Math.min(1,b.scrollTop/m):1;let p;
  if(R.pdf){let i=0;const y=b.scrollTop+b.clientHeight*.4;while(i<R.pages.length-1&&R.pages[i+1].el.offsetTop<=y)i++;R.ch=i;R.pos={ch:i,r:0,p:m>0&&b.scrollTop>=m-4?100:(i+1)/R.pages.length*100};foot();p=`${i+1} / ${R.pages.length}`}
@@ -377,14 +397,15 @@ function track(quiet){if(!R)return;const b=R.body,m=b.scrollHeight-b.clientHeigh
 function flush(){if(!R||!R.dirty||!R.pos)return;R.dirty=false;clearTimeout(R.t);const b=R.b,k="prog_"+R.me,pos=R.pos;b[k]=pos;const i=books.findIndex(x=>x.id===b.id);if(i>=0)books[i]={...books[i],[k]:pos};
  X.rest(`books?id=eq.${b.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({[k]:pos}),keepalive:true}).catch(()=>{})}
 function closeRd(fromPop){if(!R)return;flush();clearTimeout(R.t);if(R.io)R.io.disconnect();if(R.pdf)try{R.task.destroy()}catch(e){}if(R.free)R.free();R.w.remove();R=null;document.body.style.overflow="";if(on)draw();if(!fromPop&&history.state&&history.state.mao==="rd")history.back()}
-window.addEventListener("popstate",()=>closeRd(true));
+window.addEventListener("popstate",e=>{if(R)closeRd(true);else if(alb!==null&&!(e.state&&e.state.mao==="al")){alb=null;if(on){draw();scrollTo(0,alY)}}});
+const nextB=()=>{if(!R||!R.list)return null;const i=R.list.indexOf(R.b.id);return i<0?null:books.find(b=>b.id===R.list[i+1])||null};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
 window.addEventListener("pagehide",flush);
 function setHtml(){const c=cfg(),s=R.w.querySelector(".rset");
  s.innerHTML=(R.pdf||R.pics?`<div>大小 <button type="button" data-z="-1" aria-label="缩小">－</button><button type="button" data-z="1" aria-label="放大">＋</button></div>`:`<div>字号 <button type="button" data-fs="-1" aria-label="字小一点">－</button><button type="button" data-fs="1" aria-label="字大一点">＋</button></div>`)
  +`<div>底色 ${[["cream","#fffaf6","米白"],["pink","#fff0f4","粉"],["green","#e6f0e2","豆绿"],["night","#1d181b","夜里"]].map(([k,v,n])=>`<button type="button" class="bg${c.bg===k?" on":""}" data-bg="${k}" style="background:${v}" aria-label="${n}"></button>`).join("")}</div>`
  +(R.fmt==="txt"?`<div>乱码的话 ${[["auto","自动"],["gb18030","简体"],["big5","繁体"]].map(([k,n])=>`<button type="button" data-enc="${k}" class="${(R.enc||"auto")===k?"on":""}">${n}</button>`).join("")}</div>`:"")}
-function jump(i){if(!R)return;if(R.pics){showPic(i);return}if(R.pdf){const p=R.pages[i];if(p)R.body.scrollTop=p.el.offsetTop-4}else show(i,0)}
+function jump(i){if(!R)return;if(R.pics){if(i>=R.pics.length){const n=nextB();if(n){closeRd(true);read(n,true)}return}showPic(i);return}if(R.pdf){const p=R.pages[i];if(p)R.body.scrollTop=p.el.offsetTop-4}else show(i,0)}
 function rdClick(e){const t=e.target,a=t.closest("[data-r]");
  if(a){const k=a.dataset.r;if(k==="x")closeRd();else if(k==="set"){const s=R.w.querySelector(".rset");if(s.innerHTML)s.hidden=!s.hidden}
   else if(k==="prev")jump(R.ch-1);else if(k==="next")jump(R.ch+1);
@@ -445,13 +466,13 @@ async function sheetClick(e){const t=e.target,by=n=>{const x=t.closest(`[data-${
  if((m=by("rm"))&&m[1]){const [x,b]=m;if(!x.classList.contains("arm")){x.classList.add("arm");x.textContent="两个人都会看不到，再点一下";setTimeout(()=>{if(x.isConnected){x.classList.remove("arm");x.textContent="拿下来"}},3500);return}
   busy=true;smsg("拿下来…");try{await X.rest(`books?id=eq.${b.id}`,{method:"DELETE"});await dropFile(b.file_path);if(D(b).fmt==="cbz")dropFile(b.file_path+".t.jpg");try{(await caches.open("mao-books")).delete(CK(b.file_path))}catch(e){}books=books.filter(y=>y.id!==b.id);sig="";busy=false;closeSheet();draw()}catch(err){busy=false;smsg("没拿下来，等一下再试")}}}
 function init(x){X=x;el=x.el;try{const o=JSON.parse(x.store("mao_shv")||"{}");if(BY[o.by])F.by=o.by;if(KN[o.k])F.k=o.k}catch(e){}
- el.addEventListener("click",e=>{if(e.target.closest("[data-lk]")){if(!busy)linkSheet();return}const fb=e.target.closest("[data-fk],[data-by],[data-ft]");if(fb){const v=fb.dataset;if(v.fk)F.k=v.fk;else if(v.by)F.by=v.by;else ft=ft.includes(v.ft)?ft.filter(t=>t!==v.ft):[...ft,v.ft];x.store("mao_shv",JSON.stringify(F));draw();return}const op=e.target.closest("[data-op]");if(op){const o=books.find(y=>y.id===+op.dataset.op);if(o)read(o);return}const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});
+ el.addEventListener("click",e=>{if(e.target.closest("[data-lk]")){if(!busy)linkSheet();return}const fb=e.target.closest("[data-fk],[data-by],[data-ft]");if(fb){const v=fb.dataset;if(v.fk)F.k=v.fk;else if(v.by)F.by=v.by;else ft=ft.includes(v.ft)?ft.filter(t=>t!==v.ft):[...ft,v.ft];x.store("mao_shv",JSON.stringify(F));draw();return}const al=e.target.closest("[data-al]");if(al){alY=scrollY;alb=al.dataset.al;history.pushState({mao:"al"},"");draw();scrollTo(0,0);return}if(e.target.closest("[data-alx]")){history.back();return}const op=e.target.closest("[data-op]");if(op){const o=books.find(y=>y.id===+op.dataset.op);if(o)read(o);return}const b=e.target.closest("[data-bk]");if(b){const o=books.find(y=>y.id===+b.dataset.bk);if(o)bookSheet(o)}});
  el.addEventListener("input",e=>{if(e.target.id==="sq"&&!e.isComposing){q=e.target.value;draw()}});
  el.addEventListener("compositionend",e=>{if(e.target.id==="sq"){q=e.target.value;draw()}});
  el.addEventListener("change",e=>{if(e.target.id==="sf"){const f=[...e.target.files];e.target.value="";pick(f)}});
  document.addEventListener("input",e=>{if(!adding)return;const t=e.target;if(t.dataset.at!==undefined)adding[+t.dataset.at].t=t.value;if(t.dataset.aw!==undefined)adding[+t.dataset.aw].w=t.value});
  el.addEventListener("dragover",e=>e.preventDefault());el.addEventListener("drop",e=>{e.preventDefault();pick([...e.dataTransfer.files])})}
-return {init,refresh,hide(){on=false},
+return {init,refresh,hide(){on=false;alb=null},
  show(){on=true;draw();refresh().then(()=>{const m=Math.max(0,...books.map(b=>b.id));setTimeout(()=>{if(on){X.store(seenKey(),String(m));X.dot(false)}},1500)})},
- leave(){on=false;closeRd();if(sheet){busy=false;closeSheet()}books=[];sig="";ok=null;q="";if(el)el.innerHTML=""}};
+ leave(){on=false;alb=null;closeRd();if(sheet){busy=false;closeSheet()}books=[];sig="";ok=null;q="";if(el)el.innerHTML=""}};
 })();
